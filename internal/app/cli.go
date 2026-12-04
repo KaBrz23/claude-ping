@@ -633,20 +633,6 @@ func (c *CLI) tray(args []string) {
 	c.say("Bandeja: %v · atalho: %s", "Tray: %v · hotkey: %s", "Bandeja: %v · atajo: %s", c.Cfg.Tray.Enabled, c.Cfg.Tray.Hotkey)
 }
 
-func (c *CLI) voice(args []string) {
-	if len(args) > 0 {
-		if v, ok := isOn(args[0]); ok {
-			c.Cfg.Voice = v
-			c.save()
-		}
-	}
-	if c.Cfg.Voice {
-		c.say("Voz curta ligada (diz só o projeto e o tipo, nunca o trecho).", "Short voice on (says only the project and type, never the snippet).", "Voz corta activada (dice solo el proyecto y el tipo, nunca el fragmento).")
-	} else {
-		c.say("Voz desligada (padrão). /ping voice on para ligar.", "Voice off (default). /ping voice on to enable.", "Voz desactivada (por defecto). /ping voice on para activar.")
-	}
-}
-
 func (c *CLI) remind(args []string) {
 	if len(args) < 1 {
 		c.say("Use: /ping remind <tempo> <texto>   ex.: /ping remind 30m revisar o PR", "Use: /ping remind <time> <text>   e.g. /ping remind 30m review the PR", "Usa: /ping remind <tiempo> <texto>   ej.: /ping remind 30m revisar el PR")
@@ -751,7 +737,6 @@ func (c *CLI) skipLabel(b bool) string {
 	return L(c.Lang, "avisa", "notifies", "avisa")
 }
 
-
 // statusJSON: o estado para o painel do mod (sem texto traduzido no formato).
 func (c *CLI) statusJSON() {
 	cfg := &c.Cfg
@@ -784,4 +769,77 @@ func (c *CLI) statusJSON() {
 	}
 	b, _ := json.Marshal(out)
 	fmt.Fprintln(c.Out, string(b))
+}
+
+// voice: on|off, list, test, auto, <nome da voz>.
+func (c *CLI) voice(args []string) {
+	if len(args) > 0 {
+		switch strings.ToLower(args[0]) {
+		case "list", "lista", "listar":
+			c.voiceList()
+			return
+		case "test", "teste", "probar":
+			c.voiceTest()
+			return
+		case "auto", "reset":
+			c.Cfg.VoiceName = ""
+			c.save()
+			c.say("Voz automática: o Ping escolhe a melhor voz local do idioma.", "Automatic voice: Ping picks the best local voice for the language.", "Voz automática: Ping elige la mejor voz local del idioma.")
+			return
+		}
+		if v, ok := isOn(args[0]); ok {
+			c.Cfg.Voice = v
+			c.save()
+		} else {
+			name := strings.Join(args, " ")
+			v, found := sys.PickVoice(sys.Voices(), c.Lang, name)
+			if !found || !strings.Contains(strings.ToLower(v.Name+" "+v.ID), strings.ToLower(name)) {
+				c.say("Não achei a voz \"%s\". /ping voice list mostra as instaladas.", "Voice \"%s\" not found. /ping voice list shows the installed ones.", "No encontré la voz \"%s\". /ping voice list muestra las instaladas.", name)
+				return
+			}
+			c.Cfg.VoiceName = v.Name
+			c.save()
+			c.say("Voz escolhida: %s. /ping voice test para ouvir.", "Voice set: %s. /ping voice test to hear it.", "Voz elegida: %s. /ping voice test para oírla.", v.Name)
+			return
+		}
+	}
+	if c.Cfg.Voice {
+		c.say("Voz curta ligada (diz só o projeto e o tipo, nunca o trecho).", "Short voice on (says only the project and type, never the snippet).", "Voz corta activada (dice solo el proyecto y el tipo, nunca el fragmento).")
+	} else {
+		c.say("Voz desligada (padrão). /ping voice on para ligar.", "Voice off (default). /ping voice on to enable.", "Voz desactivada (por defecto). /ping voice on para activar.")
+	}
+	if cur := c.currentVoice(); cur != "" {
+		c.say("Voz em uso: %s", "Voice in use: %s", "Voz en uso: %s", cur)
+	}
+}
+
+// currentVoice: nome da voz que seria usada agora ("" = padrão do sistema).
+func (c *CLI) currentVoice() string {
+	if v, ok := sys.PickVoice(sys.Voices(), c.Lang, c.Cfg.VoiceName); ok {
+		return v.Name
+	}
+	return ""
+}
+
+func (c *CLI) voiceList() {
+	vs := sys.Voices()
+	if len(vs) == 0 {
+		c.say("Nenhuma voz local encontrada (vai usar a padrão do sistema, se houver).", "No local voice found (the system default is used, if any).", "No se encontró ninguna voz local (se usa la predeterminada, si hay).")
+		return
+	}
+	cur := c.currentVoice()
+	for _, v := range vs {
+		mark := " "
+		if v.Name == cur {
+			mark = "*"
+		}
+		fmt.Fprintf(c.Out, "%s %s (%s, %s)\n", mark, v.Name, v.Lang, v.Engine)
+	}
+	c.say("* = voz em uso. /ping voice <nome> escolhe; /ping voice auto volta ao automático.", "* = voice in use. /ping voice <name> picks one; /ping voice auto goes back to automatic.", "* = voz en uso. /ping voice <nombre> elige; /ping voice auto vuelve al automático.")
+}
+
+func (c *CLI) voiceTest() {
+	proj := L(c.Lang, "exemplo", "example", "ejemplo")
+	sys.Speak(core.SpeakPhrase(c.Lang, proj, core.TStop), sys.SpeakOpts{Lang: c.Lang, Voice: c.Cfg.VoiceName})
+	c.say("Falando uma amostra (a voz toca em segundo plano).", "Speaking a sample (plays in the background).", "Hablando una muestra (suena en segundo plano).")
 }

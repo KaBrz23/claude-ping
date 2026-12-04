@@ -146,6 +146,7 @@ type Config struct {
 	Escalation Escalation            `json:"escalation"`
 	SnoozeMin  int                   `json:"snoozeMin"`
 	Voice      bool                  `json:"voice"`
+	VoiceName  string                `json:"voiceName,omitempty"` // voz escolhida ("" = automática)
 	Phone      Phone                 `json:"phone"`
 	Webhook    Webhook               `json:"webhook"`
 	Tray       Tray                  `json:"tray"`

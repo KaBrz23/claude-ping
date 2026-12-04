@@ -21,7 +21,7 @@ Short forms (types: done=terminou, permission=permissao, waiting=esperando, erro
 - `on` / `off`, `mute 30m`, `unmute`, `once`, `only here`, `only <type>`, `all`
 - `mute project <name> [time]`, `off project <name>`, `on project <name>`, `mute this`
 - `<type> on|silent|off`, `<type> sound <Name|file|default|none>`
-- `short <secs|off>`, `focus on|off`, `dnd on|off`, `presentation on|off`, `privacy on|off`, `snippet on|off`, `voice on|off`
+- `short <secs|off>`, `focus on|off`, `dnd on|off`, `presentation on|off`, `privacy on|off`, `snippet on|off`, `voice on|off|list|test|auto|<name>`
 - `quiet add --days daily|weekdays|weekend|mon,tue --from 12:00 --to 13:00 [--only error,permission] [--off] --text "<original phrase>"`, `quiet list`, `quiet rm <n>`
 - `rule add [--type T] [--project P] [--contains WORD] [--min 5m] [--branch B] [--phone] [--webhook] [--voice] [--sound S] [--urgent] [--mute] [--silent] [--force] --text "<original phrase>"`, `rules`, `rule rm <id or phrase>`
 - `mode add <name> --types error,permission[:silent] [--sound S] [--phone] --text "<phrase>"`, `mode <name>`, `mode off`, `mode list`, `mode rm <name>`

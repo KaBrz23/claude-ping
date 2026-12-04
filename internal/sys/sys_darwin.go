@@ -65,16 +65,6 @@ func RemoveAllGroup(group string) {
 	}
 }
 
-// Speak fala o texto com `say` (voz do sistema).
-func Speak(text string) {
-	text = stripCtl(text)
-	if text == "" || !have("say") {
-		return
-	}
-	// "--" impede que um texto começando com "-" vire opção
-	_, _ = run(15*time.Second, "say", "--", text)
-}
-
 // PlayFile toca um arquivo de som, desacoplado (afplay).
 func PlayFile(path string) {
 	if path == "" {
@@ -185,3 +175,30 @@ func Locked() bool {
 
 // UserState: apresentação e Não Perturbe não têm API simples e estável no macOS; devolve false, false.
 func UserState() (presentation, quiet bool) { return false, false }
+
+// Voices lista as vozes instaladas (`say -v ?`).
+func Voices() []Voice {
+	if !have("say") {
+		return nil
+	}
+	out, err := run(cmdTimeout, "say", "-v", "?")
+	if err != nil {
+		return nil
+	}
+	return parseSayVoices(out)
+}
+
+// Speak fala o texto com `say`, sem bloquear o hook: voz do idioma (Premium/Enhanced se
+// estiver instalada) e um ritmo um pouco mais vivo que o padrão.
+func Speak(text string, o SpeakOpts) {
+	text = stripCtl(text)
+	if text == "" || !have("say") {
+		return
+	}
+	args := []string{"-r", "185"}
+	if v, ok := PickVoice(Voices(), o.Lang, o.Voice); ok {
+		args = append(args, "-v", v.ID)
+	}
+	// "--" impede que um texto começando com "-" vire opção
+	_ = startBg("say", append(args, "--", text)...)
+}

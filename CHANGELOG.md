@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- Voice sounds natural and no longer blocks the hook: it speaks from a detached process with short human sentences per notice type and language ("O projeto ddce frontend terminou.", "ddce frontend needs your permission."), the project name made speakable (kebab/snake/camel split, paths and symbols dropped).
+- Windows uses the OneCore voices (`Windows.Media.SpeechSynthesis`) and falls back to the desktop SAPI; macOS `say` prefers Premium/Enhanced voices of the language; Linux uses `spd-say`/`espeak-ng` with the language voice, and `piper` when `CLAUDE_PING_PIPER_MODEL` points to a model. Everything stays local: cloud ("Online") voices are never used.
+
+### Added
+- `/ping voice list`, `/ping voice test`, `/ping voice <name>` and `/ping voice auto` to see, hear and choose the voice.
+
 ## [0.1.4]
 
 ### Fixed
