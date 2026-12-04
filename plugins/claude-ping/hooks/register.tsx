@@ -16,7 +16,9 @@ const SHORT = new Set([
   'privacy', 'snippet', 'voice', 'lang', 'phone', 'webhook', 'tray', 'reset', 'remind', 'rule', 'snooze',
   'escalation', 'away', 'stop', 'done', 'terminou', 'permission', 'permissao', 'waiting', 'esperando',
   'error', 'erro', 'subagent', 'subagente', 'task', 'tarefa', 'denied', 'negada', 'connector', 'conector',
-  'compact', 'compactando',
+  'compact', 'compactando', 'burst', 'rajada', 'delay', 'atraso', 'project', 'projeto', 'escada', 'adiar',
+  'foco', 'naoperturbe', 'apresentacao', 'privacidade', 'trecho', 'voz', 'idioma', 'bandeja', 'celular',
+  'lembra', 'lembrar', 'regra', 'horario', 'diagnostico', 'ausencia', 'curto',
 ])
 // Comandos curtos que aceitam texto livre ou várias opções depois do verbo.
 const LONG_FORMS = new Set(['remind', 'rule', 'quiet', 'mode', 'modo', 'webhook', 'phone', 'lang', 'test', 'testar', 'teste'])
@@ -27,7 +29,8 @@ function isShortForm(parts: string[]): boolean {
   const head = (parts[0] ?? '').toLowerCase()
   if (!SHORT.has(head)) return false
   if (parts.length <= 3) return true
-  return LONG_FORMS.has(head) || parts.some(p => p.startsWith('--'))
+  const second = (parts[1] ?? '').toLowerCase()
+  return LONG_FORMS.has(head) || second === 'project' || second === 'projeto' || parts.some(p => p.startsWith('--'))
 }
 
 const NEXT_MODE: Record<string, string> = { on: 'silent', silent: 'off', off: 'on' }

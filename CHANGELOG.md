@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.4]
+
+### Fixed
+- `/ping off project <name>` and `/ping on project <name>` turned every notice off/on instead of only that project.
+- `/ping <type> sound <name>` was read as `<type> on` and did not change the sound.
+
+### Changed
+- `/ping help` lists every command, grouped, with a table of the notice types (a test fails if a command is missing).
+- README: `/ping help`, `status`, `burst`, `delay`, `away`, `snippet`, `escalation on|off`, `on|off project`, `mode rm`, `phone show`, `webhook details`, `tray hotkey`, the options of `rule add`/`mode add`/`quiet add`, a table of notice types and how to turn on auto-update.
+- The mod runs `burst`, `delay` and `<cmd> project ...` right away instead of sending them to the model.
+
 ## [0.1.3]
 
 ### Fixed

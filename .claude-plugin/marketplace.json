@@ -16,7 +16,7 @@
         "ref": "release"
       },
       "description": "Notifications, reminders, rules and a tray duck for Claude Code. Use /ping.",
-      "version": "0.1.3"
+      "version": "0.1.4"
     }
   ]
 }

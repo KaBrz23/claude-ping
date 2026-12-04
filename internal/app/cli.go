@@ -145,10 +145,16 @@ func (c *CLI) Run(args []string) int {
 			c.status()
 		}
 	case "on", "ligar", "liga":
+		if c.projectScoped("on", rest) {
+			return 0
+		}
 		c.Cfg.Enabled = true
 		c.save()
 		c.say("Avisos ligados.", "Notifications on.", "Avisos activados.")
 	case "off", "desligar", "desliga":
+		if c.projectScoped("off", rest) {
+			return 0
+		}
 		c.Cfg.Enabled = false
 		c.save()
 		c.say("Avisos desligados. (/ping on para voltar)", "Notifications off. (/ping on to turn back on)", "Avisos desactivados. (/ping on para volver)")
@@ -279,6 +285,10 @@ func (c *CLI) typeCmd(t string, args []string) int {
 		c.say("%s: %s, som %s.", "%s: %s, sound %s.", "%s: %s, sonido %s.", core.TypeAlias(c.Lang, t), c.modeLabel(mode), c.soundOf(t))
 		return 0
 	}
+	// "<tipo> sound <nome>" troca o som; "sound" sozinho segue como sinônimo de "on".
+	if w := norm(args[0]); len(args) >= 2 && (w == "sound" || w == "som" || w == "sonido") {
+		return c.setSound(t, strings.Join(args[1:], " "))
+	}
 	if m, ok := stateWord(args[0]); ok {
 		if c.Cfg.Types == nil {
 			c.Cfg.Types = map[string]core.TypeCfg{}
@@ -371,6 +381,23 @@ func (c *CLI) soundOf(t string) string {
 		return filepath.Base(tc.Sound)
 	}
 	return core.DefaultSound(sys.GOOS, t)
+}
+
+// projectScoped trata "on|off project <nome>" e "on|off this": vale só para o projeto,
+// nunca liga/desliga todos os avisos.
+func (c *CLI) projectScoped(action string, args []string) bool {
+	if len(args) == 0 {
+		return false
+	}
+	switch norm(args[0]) {
+	case "project", "projeto", "proyecto":
+		c.projectCmd(append([]string{action}, args[1:]...))
+		return true
+	case "this", "este", "esta", "aqui", "here":
+		c.projectCmd([]string{action, "this"})
+		return true
+	}
+	return false
 }
 
 func (c *CLI) mute(args []string) {
@@ -724,56 +751,6 @@ func (c *CLI) skipLabel(b bool) string {
 	return L(c.Lang, "avisa", "notifies", "avisa")
 }
 
-const helpEN = `/ping                      status
-/ping on | off             turn all notices on/off
-/ping mute 30m | unmute    mute sound for a while
-/ping once                 notify only the next "done" of this session (even if muted)
-/ping only here | only <type> | all
-/ping mute project <name> [time] | off project <name> | mute this
-/ping <type> on | silent | off | sound <name|file|default|none>
-     types: done permission waiting error subagent task denied connector compact
-/ping short <secs|off> | focus on|off | dnd on|off | presentation on|off
-/ping quiet add --days weekdays --from 12:00 --to 13:00 [--only error,permission] [--off] | quiet list | quiet rm <n>
-/ping rule add --type error --contains deploy --phone [--project x] [--sound X] [--urgent] [--mute] --text "..." | rules | rule rm <id>
-/ping mode add deploy --types error,permission --sound Looping.Alarm4 --phone | mode deploy | mode off | mode list
-/ping remind 30m review the PR | reminders [clear]
-/ping phone [test|off|private on|details on|reset|server <url>|show] | webhook <url>|test|off
-/ping sounds | voice on|off | lang pt-br|en|es | privacy on|off
-/ping test [type] | doctor | reset`
-
-const helpPT = `/ping                      estado
-/ping on | off             liga/desliga todos os avisos
-/ping mute 30m | unmute    silencia o som por um tempo
-/ping once                 avisa só o próximo "terminou" desta sessão (mesmo em silêncio)
-/ping only here | only <tipo> | all
-/ping mute project <nome> [tempo] | off project <nome> | mute this
-/ping <tipo> on | silent | off | sound <nome|arquivo|padrao|nenhum>
-     tipos: terminou permissao esperando erro subagente tarefa negada conector compactando
-/ping short <seg|off> | focus on|off | dnd on|off | presentation on|off
-/ping quiet add --days weekdays --from 12:00 --to 13:00 [--only error,permission] [--off] | quiet list | quiet rm <n>
-/ping rule add --type error --contains deploy --phone [--project x] [--sound X] [--urgent] [--mute] --text "..." | rules | rule rm <id>
-/ping mode add deploy --types error,permission --sound Looping.Alarm4 --phone | mode deploy | mode off | mode list
-/ping remind 30m revisar o PR | reminders [clear]
-/ping phone [test|off|private on|details on|reset|server <url>|show] | webhook <url>|test|off
-/ping sounds | voice on|off | lang pt-br|en|es | privacy on|off
-/ping test [tipo] | doctor | reset`
-
-const helpES = `/ping                      estado
-/ping on | off             activa/desactiva todos los avisos
-/ping mute 30m | unmute    silencia el sonido un tiempo
-/ping once                 avisa solo el próximo "terminó" de esta sesión (incluso en silencio)
-/ping only here | only <tipo> | all
-/ping mute project <nombre> [tiempo] | off project <nombre> | mute this
-/ping <tipo> on | silent | off | sound <nombre|archivo|default|none>
-     tipos: terminó permiso esperando error subagente tarea denegado conector compactando
-/ping short <seg|off> | focus on|off | dnd on|off | presentation on|off
-/ping quiet add --days weekdays --from 12:00 --to 13:00 [--only error,permission] [--off] | quiet list | quiet rm <n>
-/ping rule add --type error --contains deploy --phone [--project x] [--sound X] [--urgent] [--mute] --text "..." | rules | rule rm <id>
-/ping mode add deploy --types error,permission --sound Looping.Alarm4 --phone | mode deploy | mode off | mode list
-/ping remind 30m revisar el PR | reminders [clear]
-/ping phone [test|off|private on|details on|reset|server <url>|show] | webhook <url>|test|off
-/ping sounds | voice on|off | lang pt-br|en|es | privacy on|off
-/ping test [tipo] | doctor | reset`
 
 // statusJSON: o estado para o painel do mod (sem texto traduzido no formato).
 func (c *CLI) statusJSON() {
