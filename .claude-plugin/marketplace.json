@@ -1,11 +1,20 @@
 {
   "name": "claude-ping",
-  "owner": { "name": "KaBrz23" },
-  "metadata": { "description": "Ping: native desktop notifications for Claude Code (community project, not affiliated with Anthropic)." },
+  "owner": {
+    "name": "KaBrz23"
+  },
+  "metadata": {
+    "description": "Ping: native desktop notifications for Claude Code (community project, not affiliated with Anthropic)."
+  },
   "plugins": [
     {
       "name": "ping",
-      "source": "./plugins/claude-ping",
+      "source": {
+        "source": "git-subdir",
+        "url": "KaBrz23/claude-ping",
+        "path": "plugins/claude-ping",
+        "ref": "release"
+      },
       "description": "Notifications, reminders, rules and a tray duck for Claude Code. Use /ping.",
       "version": "0.1.0"
     }

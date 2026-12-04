@@ -18,16 +18,25 @@ Es un plugin con un solo binario nativo (Go). Solo avisa, recuerda y silencia. N
 
 ## Instalación
 
-En Claude Code:
+Necesitas Claude Code (terminal, VS Code, JetBrains o la app de escritorio). En Windows, Claude Code ya exige Git for Windows, y Ping usa el mismo Git Bash.
 
-```
-/plugin marketplace add KaBrz23/claude-ping
-/plugin install ping@claude-ping
-```
+1. En Claude Code, agrega el marketplace e instala el plugin:
 
-El repositorio y el marketplace se llaman `claude-ping`, pero el plugin se llama `ping`, porque el validador de plugins reserva los nombres que empiezan con `claude-`. El comando es `/ping`.
+   ```
+   /plugin marketplace add KaBrz23/claude-ping
+   /plugin install ping@claude-ping
+   ```
 
-Luego ejecuta `/ping test` para ver un aviso de cada tipo, y `/ping doctor` si algo no aparece.
+   Cuando lo pregunte, elige el alcance **user**, para que Ping funcione en todos los proyectos.
+2. Abre una sesión nueva de Claude Code (o recarga la ventana en VS Code) para que los hooks se carguen.
+3. Ejecuta `/ping:ping test`: debe aparecer un aviso de cada tipo. Si algo no aparece, ejecuta `/ping:ping doctor`.
+
+Claude Code pone el nombre del plugin delante de los comandos de plugin, así que el comando es `/ping:ping`. En el resto de este README, `/ping <algo>` significa `/ping:ping <algo>`.
+
+El repositorio y el marketplace se llaman `claude-ping`, pero el plugin se llama `ping`, porque el validador de plugins reserva los nombres que empiezan con `claude-`. Los programas compilados vienen de la rama `release`, que cada versión actualiza.
+
+**Actualizar:** `/plugin marketplace update claude-ping` y abre una sesión nueva.
+**Desinstalar:** `/plugin uninstall ping@claude-ping` y `/plugin marketplace remove claude-ping`.
 
 ## Tipos de aviso
 
