@@ -159,6 +159,20 @@ func AppLabel(lang string, w core.Window) string {
 		return "WezTerm"
 	case "alacritty":
 		return "Alacritty"
+	case "terminal":
+		return "Terminal"
+	case "iterm":
+		return "iTerm"
+	case "ghostty":
+		return "Ghostty"
+	case "warp":
+		return "Warp"
+	case "gnome-terminal":
+		return "GNOME Terminal"
+	case "konsole":
+		return "Konsole"
+	case "kitty":
+		return "kitty"
 	case "conhost", "":
 		switch w.Shell {
 		case "powershell":

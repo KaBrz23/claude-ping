@@ -9,7 +9,6 @@ package main
 import (
 	"io"
 	"os"
-	"runtime"
 	"time"
 
 	"github.com/KaBrz23/claude-ping/internal/app"
@@ -45,9 +44,7 @@ func main() {
 		defer func() { _ = recover() }()
 		if b := readStdin(3 * time.Second); len(b) > 0 {
 			cfg := core.LoadConfig()
-			if runtime.GOOS == "windows" {
-				sys.Register(app.IconPath(&cfg, "app"), cfg.AppName())
-			}
+			sys.Register(app.IconPath(&cfg, "app"), cfg.AppName())
 			app.RunHook(b)
 		}
 	case "uri":
@@ -56,6 +53,9 @@ func main() {
 		}
 	case "host":
 		host.Run()
+	case "linux-wait": // Linux: fica vivo para receber o clique nos botões do aviso
+		sys.OnURI = app.HandleURI
+		sys.RunWaiter(args[1:])
 	case "version", "--version", "-v":
 		os.Stdout.WriteString("claude-ping " + version + "\n")
 	default:
@@ -65,8 +65,6 @@ func main() {
 
 func runCLI(args []string) int {
 	c := app.NewCLI(os.Stdout)
-	if runtime.GOOS == "windows" {
-		sys.Register(app.IconPath(&c.Cfg, "app"), c.Cfg.AppName())
-	}
+	sys.Register(app.IconPath(&c.Cfg, "app"), c.Cfg.AppName())
 	return c.Run(args)
 }

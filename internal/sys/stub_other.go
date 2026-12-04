@@ -1,8 +1,10 @@
-//go:build !windows
+//go:build !windows && !darwin && !linux
 
 package sys
 
 import "github.com/KaBrz23/claude-ping/internal/core"
+
+// Sistemas sem suporte (BSDs, etc.): tudo vira no-op, o plugin só não avisa.
 
 const GOOS = "other"
 

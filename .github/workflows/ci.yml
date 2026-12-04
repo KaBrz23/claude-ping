@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test ./...
+
+      - name: go test with a session D-Bus (fake notification server)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq dbus
+          dbus-run-session -- go test -count=1 -run 'DBus' -v ./internal/sys/
+
+      - name: build
+        run: |
+          ext=""
+          [ "$RUNNER_OS" = "Windows" ] && ext=".exe"
+          go build -o "claude-ping-ci$ext" ./cmd/claude-ping
+
+      - name: e2e dry-run
+        run: |
+          ext=""
+          [ "$RUNNER_OS" = "Windows" ] && ext=".exe"
+          bash scripts/e2e-dryrun.sh "$PWD/claude-ping-ci$ext"
+
+  cross-compile:
+    name: cross-compile (release targets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: build and vet every target
+        shell: bash
+        run: |
+          set -eu
+          targets="windows/amd64 darwin/amd64 darwin/arm64 linux/amd64 linux/arm64"
+          for t in $targets; do
+            export GOOS="${t%/*}" GOARCH="${t#*/}"
+            echo "== $GOOS/$GOARCH"
+            go vet ./...
+            out="/tmp/claude-ping-$GOOS-$GOARCH"
+            [ "$GOOS" = "windows" ] && out="$out.exe"
+            CGO_ENABLED=0 go build -trimpath -o "$out" ./cmd/claude-ping
+          done

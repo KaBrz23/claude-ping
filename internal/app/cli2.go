@@ -596,7 +596,7 @@ func (c *CLI) test(args []string) {
 	}
 	project := core.ProjectName(c.CWD)
 	var win core.Window
-	if runtime.GOOS == "windows" {
+	{
 		win, _ = sys.Origin(project)
 	}
 	sess := core.Session{SID: "ping-test", CWD: c.CWD, Key: core.ProjectKey(c.CWD), Project: project, Branch: core.GitBranch(c.CWD), Win: win}
@@ -628,7 +628,7 @@ func (c *CLI) doctor() {
 	root := PluginRoot()
 	_, ierr := os.Stat(filepath.Join(root, "icons", "app.png"))
 	fmt.Fprintf(c.Out, "%s: %s · %s: %s\n", L(c.Lang, "Plugin", "Plugin", "Plugin"), root, L(c.Lang, "ícones", "icons", "iconos"), ok(ierr == nil))
-	if runtime.GOOS == "windows" {
+	{
 		fmt.Fprintf(c.Out, "%s: %s\n", L(c.Lang, "Executável de segundo plano", "Background executable", "Ejecutable de segundo plano"), sys.GuiExe())
 	}
 	fmt.Fprintf(c.Out, "%s: %v\n", L(c.Lang, "Host (bandeja/lembretes) rodando", "Host (tray/reminders) running", "Host (bandeja/recordatorios) activo"), HostRunning())

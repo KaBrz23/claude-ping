@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -73,7 +72,7 @@ func RunHook(stdin []byte) {
 		cur := core.ReadSession(ev.SID)
 		needOrigin = !sys.ValidWindow(cur.Win)
 	}
-	if needOrigin && runtime.GOOS == "windows" {
+	if needOrigin {
 		win, _ = sys.Origin(project)
 	}
 

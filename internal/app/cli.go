@@ -5,7 +5,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -222,7 +221,7 @@ func (c *CLI) Run(args []string) int {
 			c.Cfg.Name = strings.TrimSpace(strings.Join(rest, " "))
 		}
 		c.save()
-		if runtime.GOOS == "windows" {
+		{
 			sys.Register(IconPath(&c.Cfg, "app"), c.Cfg.AppName())
 		}
 		c.say("Nome do remetente nos avisos: %s", "Sender name on notices: %s", "Nombre del remitente en los avisos: %s", c.Cfg.AppName())
