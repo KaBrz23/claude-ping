@@ -1,6 +1,6 @@
 {
   "name": "ping",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Native notifications for Claude Code: done, permission, waiting, error. Reminders, rules, phone (ntfy), tray. Community project, not affiliated with Anthropic.",
   "author": {
     "name": "KaBrz23"

@@ -113,6 +113,10 @@ export const register: Register = on => {
     return { text: 'Ping: pedindo ao Claude para aplicar a frase.', isTextDisplayOnly: true as const }
   })
 
+  // Com o mod ativo, /ping já cobre tudo: esconde /ping:ping do menu (digitado por extenso ainda roda).
+  // Sem suporte a mods este hook não existe e o /ping:ping continua visível.
+  on('command.describe', { command: 'ping:ping' }, ($, e, next) => next({ ...e, isHidden: true }))
+
   // /ping:ping: formas curtas respondem na hora; frases seguem para o modelo.
   on('command.run', { command: 'ping:ping' }, async ($, e, next) => {
     const done = await answer($, e.args)

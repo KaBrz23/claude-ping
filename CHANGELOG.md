@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.2]
+
+### Changed
+- With the mod active, `/ping:ping` is hidden from the command menu (typing it in full still works), so only `/ping` shows up.
+
 ## [0.1.1]
 
 ### Added
