@@ -84,7 +84,7 @@ func Compose(lang string, cfg *core.Config, ev *core.Event, dur int) Composed {
 			c.Body = core.T(lang, "b.error_kind", core.T(lang, k))
 		}
 	case core.TPermission, core.TIdle, core.TElicitation:
-		c.Body = notificationBody(lang, ev.Message)
+		c.Body = notificationBody(lang, ev.Message, priv)
 	case core.TSubagent:
 		if ev.AgentType != "" && !priv {
 			c.Body = core.T(lang, "b.subagent_n", ev.AgentType)
@@ -123,8 +123,9 @@ func Compose(lang string, cfg *core.Config, ev *core.Event, dur int) Composed {
 	return c
 }
 
-// notificationBody traduz as mensagens padrão do Claude Code; o resto passa como veio.
-func notificationBody(lang, msg string) string {
+// notificationBody traduz as mensagens padrão do Claude Code; o resto passa como veio
+// (no modo privacidade, uma mensagem que não é a padrão pode ter conteúdo seu: vira o texto genérico).
+func notificationBody(lang, msg string, priv bool) string {
 	switch {
 	case strings.HasPrefix(msg, "Claude needs your permission to use "):
 		return core.T(lang, "b.perm_tool", strings.TrimPrefix(msg, "Claude needs your permission to use "))
@@ -136,7 +137,7 @@ func notificationBody(lang, msg string) string {
 		return core.T(lang, "b.plan")
 	case msg == "Claude has a question for you":
 		return core.T(lang, "b.question")
-	case msg == "":
+	case msg == "", priv:
 		return core.T(lang, "b.need")
 	}
 	return core.Cut(msg, 160)

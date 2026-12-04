@@ -1,23 +1,50 @@
 # Contributing
 
 Thanks for helping. Ping is a small project with a narrow scope: notify, remind, rules, sounds and muting.
-Please read the "Out of scope" list in the README before proposing a feature.
+It is not an assistant: it does not summarize sessions, answer questions about the history or reply to
+permission prompts. The scope and the reasons are in [escopo.md](escopo.md) and [decisoes.md](decisoes.md)
+(Portuguese); open an issue before proposing something outside it.
+
+## Layout
+
+| Folder | What lives there |
+|---|---|
+| `cmd/claude-ping` | the single binary: `hook`, `host`, `uri`, `version` and every `/ping` command |
+| `internal/core` | pure logic: config, events, `Decide`, rules, state, texts (testable on any system) |
+| `internal/app` | the CLI (`cli.go`, `cli2.go`), hook handling (`hook.go`), `help.go`, notice actions, host scheduler |
+| `internal/sys` | OS integration: toasts, focus, presentation, Do Not Disturb, sounds (Windows, macOS, Linux) |
+| `internal/host` | background process: tray, hotkey, reminders, escalation |
+| `internal/net` | everything that leaves the machine: ntfy phone push and webhooks |
+| `plugins/claude-ping` | the plugin: `hooks/hooks.json`, `hooks/register.tsx` (the `/ping` mod), `commands/ping.md` (`/ping:ping`), icons |
 
 ## Build
 
 You need Go (the version in `go.mod`).
 
 ```bash
-go build -o claude-ping ./cmd/claude-ping      # claude-ping.exe on Windows
 go vet ./...
+bash scripts/build.sh          # builds the binaries of this OS into plugins/claude-ping/bin/
 ```
 
-The compiled binaries in `plugins/claude-ping/bin/` are not tracked in git; the release workflow builds and
-commits them on the release tag.
+The compiled binaries in `plugins/claude-ping/bin/` are not tracked in git; the release workflow builds them
+and commits them on the release tag. `bin/claude-ping` (a small launcher script) is tracked.
 
-To try your build inside Claude Code, point the hooks at it or copy it to
-`plugins/claude-ping/bin/` with the platform name used there (for example `claude-ping-windows.exe`,
-`claude-ping-linux-x86_64`).
+To try your build inside Claude Code, load the plugin folder directly:
+
+```bash
+claude --plugin-dir plugins/claude-ping
+claude plugin validate plugins/claude-ping
+```
+
+Use a separate data folder so your own Ping settings stay untouched:
+
+| Variable | Effect |
+|---|---|
+| `CLAUDE_PING_DIR=<folder>` | config, state and `log.jsonl` live there |
+| `CLAUDE_PING_DRYRUN=1` | the hook prints the decision as JSON instead of showing a toast |
+| `CLAUDE_PING_NOHOST=1` | do not start the background host |
+| `CLAUDE_PING_FACTS='{"focused":false,"away":true,"presentation":false,"dnd":false}'` | fixes what the OS would report |
+| `CLAUDE_PING_TRACE=1` | prints timings to stderr |
 
 ## Test
 
@@ -25,19 +52,32 @@ To try your build inside Claude Code, point the hooks at it or copy it to
 go test ./...
 ```
 
-Platform-specific code lives in `internal/sys` and `internal/host`; keep the decision logic in
-`internal/core` pure so it stays testable on any system. On Linux the D-Bus tests run with
-`dbus-run-session -- go test -count=1 -run DBus ./internal/sys/`.
+Keep the decision logic in `internal/core` pure so it stays testable on any system. On Linux the D-Bus tests
+run with `dbus-run-session -- go test -count=1 -run DBus ./internal/sys/`. Every bug fix comes with a
+regression test.
 
-## End-to-end dry run
+### End-to-end dry run
 
 ```bash
 bash scripts/e2e-dryrun.sh [path-to-binary]
 ```
 
 It builds (or uses the given binary), feeds hook events through stdin and checks the decision output and
-`log.jsonl`. Nothing is shown on screen and nothing leaves the machine. CI runs it on Windows, macOS and
-Linux.
+`log.jsonl`. Nothing is shown on screen and nothing leaves the machine. CI runs it on Windows, macOS and Linux.
+
+### Things only a person can check
+
+Toasts and sounds on a real screen, the tray duck and Ctrl+Alt+P, Do Not Disturb on, screen sharing, and
+the ntfy app on a phone. `scripts/host-test.ps1` opens each Windows terminal and sends one notice from it.
+
+## Adding or changing a command
+
+- Add it to the switch in `internal/app/cli.go` and to `help.go` in the three languages (`help_test.go` fails
+  if a command is missing from `/ping help`).
+- If it should answer right away without a model call, add its word to `SHORT` in
+  `plugins/claude-ping/hooks/register.tsx` (a test checks that every word there is a real command), and add
+  the short form to the lists in `register.tsx` (`RULES`) and `commands/ping.md`.
+- Update the three READMEs (same sections and the same rows in the same order) and `CHANGELOG.md`.
 
 ## Mascot art
 
@@ -52,10 +92,11 @@ Output goes to `plugins/claude-ping/icons`, `internal/tray/ico` and `docs/img`.
 
 ## Pull requests
 
-- Keep the code in the existing style, run `go vet ./...` and `go test ./...` before opening a PR.
+- Keep the code in the existing style (Portuguese comments, user-facing texts in Portuguese, English and
+  Spanish), run `go vet ./...` and `go test ./...` before opening a PR.
 - Anything that sends data out of the machine must stay opt-in, live only in the personal config and never
-  in the project config, and mask secrets in `/ping` and `/ping doctor`.
+  in the project config, send only type, project and time unless the user turned details on, and mask
+  secrets in `/ping` and `/ping doctor`.
 - Never use Anthropic logos or marks; the project is a community project and is not affiliated with Anthropic.
-- User-facing texts exist in Portuguese, English and Spanish.
 
 By contributing you agree that your contribution is licensed under the MIT license.

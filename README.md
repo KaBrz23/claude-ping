@@ -166,7 +166,7 @@ Anyone who knows your phone channel can read your notices: do not share it, and 
 
 ## Limitations
 
-- **Windows**: needs Git Bash (Claude Code already requires Git for Windows). Windows on ARM runs the amd64 build through emulation. Focusing the exact tab is best effort; otherwise the window is focused. `presentation` detects full screen and the Windows presentation mode; sharing the screen in a call app without full screen is not detected yet.
+- **Windows**: needs Git Bash (Claude Code already requires Git for Windows). Windows on ARM runs the amd64 build through emulation. Focusing the exact tab is best effort; otherwise the window is focused. `presentation` detects full screen and the Windows presentation mode; sharing the screen in a call app without full screen is not detected yet. `dnd` reads the Windows 11 Do Not Disturb / Focus state (priority only and alarms only count as on); `/ping doctor` shows what Ping reads.
 - **macOS**: no action buttons, no Do Not Disturb or presentation detection. Not tested on real macOS hardware yet (built and tested in CI only).
 - **Linux**: needs a notification daemon (D-Bus). On Wayland, "Open in ..." may not bring the window forward.
 - The tray duck and the hotkey are Windows only.

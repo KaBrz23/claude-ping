@@ -311,8 +311,16 @@ func ParseDuration(s string) (time.Duration, bool) {
 		"segundos", "s", "seconds", "s", "segundo", "s", "second", "s", "secs", "s", "sec", "s",
 		"dias", "d", "dia", "d", "days", "d", "day", "d")
 	s = r.Replace(s)
+	const maxDur = 10 * 365 * 24 * time.Hour // evita estouro de int64 ("mute 999999999d" virava um instante no passado)
 	var total time.Duration
 	num := ""
+	add := func(n int, unit time.Duration) bool {
+		if n > int(maxDur/unit) {
+			return false
+		}
+		total += time.Duration(n) * unit
+		return total <= maxDur
+	}
 	for _, ch := range s {
 		switch {
 		case ch >= '0' && ch <= '9':
@@ -323,22 +331,16 @@ func ParseDuration(s string) (time.Duration, bool) {
 			}
 			n := atoi(num)
 			num = ""
-			switch ch {
-			case 'h':
-				total += time.Duration(n) * time.Hour
-			case 'm':
-				total += time.Duration(n) * time.Minute
-			case 's':
-				total += time.Duration(n) * time.Second
-			case 'd':
-				total += time.Duration(n) * 24 * time.Hour
+			unit := map[rune]time.Duration{'h': time.Hour, 'm': time.Minute, 's': time.Second, 'd': 24 * time.Hour}[ch]
+			if !add(n, unit) {
+				return 0, false
 			}
 		default:
 			return 0, false
 		}
 	}
-	if num != "" { // número solto = minutos
-		total += time.Duration(atoi(num)) * time.Minute
+	if num != "" && !add(atoi(num), time.Minute) { // número solto = minutos
+		return 0, false
 	}
 	return total, total > 0
 }

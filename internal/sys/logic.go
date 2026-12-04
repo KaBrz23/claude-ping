@@ -592,3 +592,36 @@ func RunWaiter(args []string) {
 		WaitActions(id, uris)
 	}
 }
+
+// ---- Não Perturbe e apresentação (parte pura; a leitura do Windows fica em win32_windows.go) ----
+
+// Níveis do Não Perturbe: o Windows 11 guarda 0 (desligado), 1 (só prioridade) ou 2 (só alarmes).
+const (
+	DNDUnknown  = -1
+	DNDOff      = 0
+	DNDPriority = 1
+	DNDAlarms   = 2
+)
+
+// dndLevelFromWnf traduz o resultado de NtQueryWnfStateData. status != 0 (NTSTATUS de erro) = desconhecido;
+// estado nunca publicado (tamanho 0) = ninguém ligou o Não Perturbe nesta sessão = desligado.
+func dndLevelFromWnf(status, size, val uint32) int {
+	if status != 0 {
+		return DNDUnknown
+	}
+	if size < 4 {
+		return DNDOff
+	}
+	switch {
+	case val == 0:
+		return DNDOff
+	case val == 1:
+		return DNDPriority
+	}
+	return DNDAlarms
+}
+
+// presentationFromUNS: valores do SHQueryUserNotificationState que significam "não interrompa":
+// 2 QUNS_BUSY (tela cheia), 3 QUNS_RUNNING_D3D_FULL_SCREEN, 4 QUNS_PRESENTATION_MODE.
+// O 6 (QUNS_QUIET_TIME) NÃO é o Não Perturbe: é a primeira hora depois de instalar o Windows.
+func presentationFromUNS(s uint32) bool { return s == 2 || s == 3 || s == 4 }

@@ -22,7 +22,8 @@ perguntas sobre o histórico, não age no Claude.
 - Por projeto: `mute project <nome> [tempo]`, `off project <nome>`, `mute this`.
 - Por tipo: `<tipo> on|silent|off`.
 - Filtros: resposta curta (segundos), janela em foco, "Não perturbe" do sistema, horário silencioso,
-  **modo apresentação automático** (compartilhamento de tela/tela cheia: guarda e não mostra).
+  **modo apresentação automático** (hoje: tela cheia e modo apresentação do Windows: guarda e não mostra;
+  detectar compartilhamento de tela em Teams/Zoom/Meet/Slack/Discord ainda não existe, precisa de teste ao vivo).
 - Menos ruído: espera curta antes de "esperando"/"permissão" e cancela se você respondeu; não dispara
   "esperando" com subagente rodando; agrupa rajadas; aviso some da central quando você volta à sessão.
 

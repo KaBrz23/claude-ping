@@ -20,6 +20,7 @@ var (
 	user32   = windows.NewLazySystemDLL("user32.dll")
 	kernel32 = windows.NewLazySystemDLL("kernel32.dll")
 	shell32  = windows.NewLazySystemDLL("shell32.dll")
+	ntdll    = windows.NewLazySystemDLL("ntdll.dll")
 	winmm    = windows.NewLazySystemDLL("winmm.dll")
 
 	pEnumWindows       = user32.NewProc("EnumWindows")
@@ -418,20 +419,36 @@ func Locked() bool {
 	return false
 }
 
-// UserState: 0 normal, 1 apresentação/tela cheia, 2 não perturbe.
+// UserState: presentation = tela cheia/modo apresentação (SHQueryUserNotificationState);
+// quiet = Não Perturbe/Assistente de foco ligado (WNF, ver DNDLevel). O valor 6 do SHQueryUserNotificationState
+// (QUNS_QUIET_TIME) é só a "primeira hora após a instalação" do Windows, não o Não Perturbe: não conta.
 func UserState() (presentation, quiet bool) {
 	var s uint32
 	r, _, _ := pSHQueryUNS.Call(uintptr(unsafe.Pointer(&s)))
-	if r != 0 {
-		return false, false
+	if r == 0 {
+		presentation = presentationFromUNS(s)
 	}
-	switch s {
-	case 2, 3, 4:
-		return true, false
-	case 6:
-		return false, true
+	return presentation, DNDLevel() > DNDOff
+}
+
+// wnfQuietHours é o WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED: o perfil ativo do Não Perturbe do Windows 11.
+const wnfQuietHours uint64 = 0x0D83063EA3BF1C75
+
+var pNtQueryWnfStateData = ntdll.NewProc("NtQueryWnfStateData")
+
+// DNDLevel lê o Não Perturbe do Windows: DNDOff, DNDPriority (só prioridade), DNDAlarms (só alarmes)
+// ou DNDUnknown se o Windows não responder.
+func DNDLevel() int {
+	if pNtQueryWnfStateData.Find() != nil {
+		return DNDUnknown
 	}
-	return false, false
+	name := wnfQuietHours
+	var stamp uint32
+	var val uint32
+	size := uint32(4)
+	r, _, _ := pNtQueryWnfStateData.Call(uintptr(unsafe.Pointer(&name)), 0, 0,
+		uintptr(unsafe.Pointer(&stamp)), uintptr(unsafe.Pointer(&val)), uintptr(unsafe.Pointer(&size)))
+	return dndLevelFromWnf(uint32(r), size, val)
 }
 
 // Away: parado há mais de awaySecs ou tela bloqueada.

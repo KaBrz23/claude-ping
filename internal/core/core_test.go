@@ -291,3 +291,49 @@ func TestStateAndLang(t *testing.T) {
 		t.Fatal("log")
 	}
 }
+
+// Os dias de um horário silencioso valem para o dia em que a janela COMEÇA (antes, a madrugada contava com o dia de hoje).
+func TestQuietDaysAcrossMidnight(t *testing.T) {
+	at := func(day, h, m int) time.Time { return time.Date(2026, 12, day, h, m, 0, 0, time.Local) } // 4 = sexta, 5 = sábado, 7 = segunda
+	fri := []Quiet{{Days: "fri", From: "22:00", To: "06:00"}}
+	for _, c := range []struct {
+		name string
+		now  time.Time
+		want bool
+	}{
+		{"sexta 02:00 (janela começou na quinta)", at(4, 2, 0), false},
+		{"sexta 23:00", at(4, 23, 0), true},
+		{"sábado 02:00 (começou na sexta)", at(5, 2, 0), true},
+		{"sábado 23:00", at(5, 23, 0), false},
+		{"sábado 06:00 (fim exclusivo)", at(5, 6, 0), false},
+	} {
+		if _, got := QuietActive(fri, c.now); got != c.want {
+			t.Errorf("fri 22-06, %s: %v, esperado %v", c.name, got, c.want)
+		}
+	}
+	wk := []Quiet{{Days: "weekdays", From: "22:00", To: "06:00"}}
+	if _, got := QuietActive(wk, at(7, 2, 0)); got { // segunda de madrugada: a janela começaria no domingo
+		t.Error("weekdays 22-06: segunda 02:00 não deveria estar em silêncio")
+	}
+	if _, got := QuietActive(wk, at(5, 2, 0)); !got { // sábado de madrugada: começou na sexta
+		t.Error("weekdays 22-06: sábado 02:00 deveria estar em silêncio")
+	}
+	if _, got := QuietActive([]Quiet{{Days: "daily", From: "12:00", To: "13:00"}}, at(4, 12, 30)); !got {
+		t.Error("janela simples")
+	}
+	if _, got := QuietActive([]Quiet{{Days: "daily", From: "12:00", To: "12:00"}}, at(4, 12, 0)); got {
+		t.Error("janela vazia não vale")
+	}
+}
+
+// "mute 999999999d" estourava o int64 e virava um instante no passado ("silenciado até" sem silenciar).
+func TestParseDurationOverflow(t *testing.T) {
+	for _, in := range []string{"999999999d", "99999999999h", "9999999999999999m", "99999999999999999999"} {
+		if d, ok := ParseDuration(in); ok {
+			t.Errorf("%s deveria ser recusado, deu %v", in, d)
+		}
+	}
+	if d, ok := ParseDuration("3650d"); !ok || d != 3650*24*time.Hour {
+		t.Errorf("3650d: %v %v", d, ok)
+	}
+}

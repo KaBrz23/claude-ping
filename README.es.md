@@ -166,7 +166,7 @@ Quien conozca el canal de tu celular puede leer tus avisos: no lo compartas, y u
 
 ## Limitaciones
 
-- **Windows**: necesita Git Bash (Claude Code ya exige Git for Windows). Windows ARM usa la versión amd64 por emulación. Enfocar la pestaña exacta es de mejor esfuerzo; si no, enfoca la ventana. `presentation` detecta la pantalla completa y el modo presentación de Windows; compartir la pantalla en una app de reuniones sin pantalla completa aún no se detecta.
+- **Windows**: necesita Git Bash (Claude Code ya exige Git for Windows). Windows ARM usa la versión amd64 por emulación. Enfocar la pestaña exacta es de mejor esfuerzo; si no, enfoca la ventana. `presentation` detecta la pantalla completa y el modo presentación de Windows; compartir la pantalla en una app de reuniones sin pantalla completa aún no se detecta. `dnd` lee el estado de "No molestar" / Asistente de concentración de Windows 11 (solo prioridad y solo alarmas cuentan como activado); `/ping doctor` muestra lo que Ping lee.
 - **macOS**: sin botones en el aviso, sin detección de "No molestar" ni de presentación. Todavía no probado en un Mac real (solo compilado y probado en CI).
 - **Linux**: necesita un servicio de notificaciones (D-Bus). En Wayland, "Abrir en ..." puede no traer la ventana al frente.
 - El patito en la bandeja y el atajo son solo para Windows.

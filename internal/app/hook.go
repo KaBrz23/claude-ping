@@ -443,9 +443,11 @@ func SendExternal(cfg *core.Config, lang string, sess *core.Session, t string, c
 		if cfg.Webhook.Details && !cfg.Privacy && c.Snippet != "" {
 			wb += " · " + c.Snippet
 		}
+		whProj := sess.Project
 		if cfg.Privacy {
 			wb = core.T(lang, "phone.privacy") + " · " + when
+			whProj = core.T(lang, "phone.privacy") // o campo "project" do JSON genérico também vazava o nome
 		}
-		_ = cnet.SendWebhook(cfg.Webhook.URL, cfg.Webhook.Kind, cnet.Message{Title: cfg.AppName() + " · " + title0, Body: wb, Project: sess.Project, Type: t, Time: when})
+		_ = cnet.SendWebhook(cfg.Webhook.URL, cfg.Webhook.Kind, cnet.Message{Title: cfg.AppName() + " · " + title0, Body: wb, Project: whProj, Type: t, Time: when})
 	}
 }

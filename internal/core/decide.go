@@ -144,18 +144,29 @@ func RuleMatches(r *Rule, t string, sess *Session, text string, dur int) bool {
 }
 
 // QuietActive diz se algum horário silencioso cobre o instante; devolve a janela.
+// Os dias valem para o dia em que a janela COMEÇA: "fri 22:00-06:00" cobre sexta à noite e o começo
+// da madrugada de sábado, mas não a madrugada de sexta.
 func QuietActive(qs []Quiet, now time.Time) (*Quiet, bool) {
+	cur := now.Hour()*60 + now.Minute()
 	for i := range qs {
 		q := &qs[i]
-		if dayMatches(q.Days, now.Weekday()) && inWindow(q.From, q.To, now) {
-			return q, true
+		f, ok1 := hm(q.From)
+		t, ok2 := hm(q.To)
+		if !ok1 || !ok2 || f == t {
+			continue
 		}
-		// janela que cruzou a meia-noite e começou ontem
-		if timeLess(q.To, q.From) {
-			y := now.Add(-24 * time.Hour)
-			if dayMatches(q.Days, y.Weekday()) && inWindow(q.From, q.To, now) {
+		if f < t { // janela no mesmo dia
+			if cur >= f && cur < t && dayMatches(q.Days, now.Weekday()) {
 				return q, true
 			}
+			continue
+		}
+		// cruza a meia-noite: a parte da noite pertence a hoje, a da madrugada começou ontem
+		if cur >= f && dayMatches(q.Days, now.Weekday()) {
+			return q, true
+		}
+		if cur < t && dayMatches(q.Days, now.Add(-24*time.Hour).Weekday()) {
+			return q, true
 		}
 	}
 	return nil, false
@@ -175,28 +186,6 @@ func hm(s string) (int, bool) {
 		return 0, false
 	}
 	return h*60 + m, true
-}
-
-func timeLess(a, b string) bool {
-	x, ok1 := hm(a)
-	y, ok2 := hm(b)
-	return ok1 && ok2 && x < y
-}
-
-func inWindow(from, to string, now time.Time) bool {
-	f, ok1 := hm(from)
-	t, ok2 := hm(to)
-	if !ok1 || !ok2 {
-		return false
-	}
-	cur := now.Hour()*60 + now.Minute()
-	if f == t {
-		return false
-	}
-	if f < t {
-		return cur >= f && cur < t
-	}
-	return cur >= f || cur < t // cruza a meia-noite
 }
 
 var dayNames = map[string]time.Weekday{

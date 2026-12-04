@@ -47,6 +47,20 @@ limite). VS Code/Cursor: link `vscode://file/<pasta>` foca a janela do projeto. 
 quando há bandeja ligada (Windows), lembrete, aviso segurado ou escada pendente; sai sozinho (90 s sem nada a fazer;
 com bandeja, após `idleExitHours`). Estado = arquivos pequenos por sessão (`state/<sid>.json`), sem banco.
 
+## Não Perturbe e apresentação no Windows
+- Não Perturbe (Assistente de foco) é lido do WNF `WNF_SHEL_QUIETHOURS_ACTIVE_PROFILE_CHANGED` (`0x0D83063EA3BF1C75`, via
+  `NtQueryWnfStateData`): 0 desligado, 1 só prioridade, 2 só alarmes (1 e 2 contam como ligado). O `/ping doctor` mostra o nível.
+  O valor 6 do `SHQueryUserNotificationState` (`QUNS_QUIET_TIME`) NÃO é o Não Perturbe: é a primeira hora depois de instalar o
+  Windows, e não é mais usado.
+- `presentation` usa o `SHQueryUserNotificationState` (2 tela cheia, 3 D3D em tela cheia, 4 modo apresentação). Compartilhar a tela
+  num app de reunião sem tela cheia NÃO é detectado; fica para quando der para testar ao vivo.
+
+## Launcher `bin/claude-ping`
+Script bash versionado que escolhe o binário do sistema; é o que o `/ping:ping` (commands/ping.md) usa. Os hooks e o mod chamam
+os binários direto.
+
 ## Não verificado
 macOS e Linux com tela real; clique nos botões do aviso do macOS (não existe botão lá); tray visual (ícone, menu,
-atalho) só confirmado por chamadas bem-sucedidas; Teams/Slack/Discord reais; ntfy real (só servidor local de teste).
+atalho) só confirmado por chamadas bem-sucedidas; Teams/Slack/Discord reais; ntfy real (só servidor local de teste);
+Não Perturbe do Windows com ele ligado (a leitura devolve "desligado" com ele desligado; falta ver mudar ao ligar);
+compartilhamento de tela.

@@ -135,7 +135,7 @@ Ligue ou desligue com `/ping <tipo> on|silent|off` (silent = aparece sem som). O
 | `/ping phone reset` | canal secreto novo (use se o antigo vazou) |
 | `/ping phone private on` | avisos no celular sem o nome do projeto |
 | `/ping phone details on` | o celular recebe também o trecho da resposta |
-| `/ping phone server <url>` | usa teu próprio servidor ntfy em vez do ntfy.sh |
+| `/ping phone server <url>` | use seu próprio servidor ntfy em vez do ntfy.sh |
 | `/ping webhook <url>` / `webhook test\|off` | Slack, Teams ou Discord |
 | `/ping webhook details on` | o webhook recebe também o trecho da resposta |
 
@@ -162,11 +162,11 @@ O que não for forma curta vai para o Claude, que transforma em regra, modo com 
 /ping sem avisos das 12:00 às 13:00 em dias úteis
 ```
 
-Quem souber o canal do teu celular consegue ler teus avisos: não compartilhe, e use `/ping phone reset` se vazar. Celular e webhook só podem ser configurados na tua configuração pessoal, nunca por um projeto.
+Quem souber o canal do seu celular consegue ler seus avisos: não compartilhe, e use `/ping phone reset` se vazar. Celular e webhook só podem ser configurados na sua configuração pessoal, nunca por um projeto.
 
 ## Limitações
 
-- **Windows**: precisa do Git Bash (o Claude Code já exige o Git for Windows). Windows ARM roda a versão amd64 por emulação. Focar a aba exata é melhor esforço; senão, foca a janela. O `presentation` detecta tela cheia e o modo apresentação do Windows; compartilhar a tela num app de reunião sem tela cheia ainda não é detectado.
+- **Windows**: precisa do Git Bash (o Claude Code já exige o Git for Windows). Windows ARM roda a versão amd64 por emulação. Focar a aba exata é melhor esforço; senão, foca a janela. O `presentation` detecta tela cheia e o modo apresentação do Windows; compartilhar a tela num app de reunião sem tela cheia ainda não é detectado. O `dnd` lê o "Não perturbe" / Foco do Windows 11 (só prioridade e só alarmes contam como ligado); o `/ping doctor` mostra o que o Ping está lendo.
 - **macOS**: sem botões no aviso, sem detecção de "Não perturbe" e de apresentação. Ainda não testado em um Mac de verdade (só compilado e testado no CI).
 - **Linux**: precisa de um serviço de notificações (D-Bus). No Wayland, o "Abrir no ..." pode não trazer a janela para a frente.
 - O pato na bandeja e o atalho são só no Windows.

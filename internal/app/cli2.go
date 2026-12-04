@@ -636,8 +636,8 @@ func (c *CLI) doctor() {
 	w, chain := sys.OriginPrompt(project)
 	fmt.Fprintf(c.Out, "%s: app=%s (%s) shell=%s hwnd=%d · %s\n", L(c.Lang, "Janela de origem detectada", "Detected origin window", "Ventana de origen detectada"), w.App, AppLabel(c.Lang, w), w.Shell, w.HWND, strings.Join(chain, " < "))
 	pres, quiet := sys.UserState()
-	fmt.Fprintf(c.Out, "%s: %s=%v %s=%v · %s=%ds · %s=%v\n", L(c.Lang, "Agora", "Now", "Ahora"),
-		L(c.Lang, "apresentação", "presentation", "presentación"), pres, "DND", quiet, L(c.Lang, "parado", "idle", "inactivo"), sys.UserIdleSecs(), L(c.Lang, "bloqueado", "locked", "bloqueado"), sys.Locked())
+	fmt.Fprintf(c.Out, "%s: %s=%v %s=%v%s · %s=%ds · %s=%v\n", L(c.Lang, "Agora", "Now", "Ahora"),
+		L(c.Lang, "apresentação", "presentation", "presentación"), pres, "DND", quiet, c.dndDetail(), L(c.Lang, "parado", "idle", "inactivo"), sys.UserIdleSecs(), L(c.Lang, "bloqueado", "locked", "bloqueado"), sys.Locked())
 	if c.Cfg.Phone.Enabled {
 		fmt.Fprintf(c.Out, "%s: ntfy %s %s\n", L(c.Lang, "Celular", "Phone", "Celular"), c.Cfg.Phone.Server, core.MaskSecret(c.Cfg.Phone.Topic))
 	}
@@ -654,6 +654,22 @@ func (c *CLI) doctor() {
 		t, _ := time.Parse(time.RFC3339, e.At)
 		fmt.Fprintf(c.Out, "  %s  %-10s %-12s %-8s %s %s\n", t.Local().Format("15:04:05"), e.Event, e.Type, e.Result, e.Reason, msLabel(e.Ms))
 	}
+}
+
+// dndDetail: no Windows mostra o nível lido do Não Perturbe (desligado, só prioridade, só alarmes).
+func (c *CLI) dndDetail() string {
+	switch sys.DNDLevel() {
+	case sys.DNDOff:
+		return " (" + L(c.Lang, "Não Perturbe desligado", "Do Not Disturb off", "No molestar apagado") + ")"
+	case sys.DNDPriority:
+		return " (" + L(c.Lang, "Não Perturbe: só prioridade", "Do Not Disturb: priority only", "No molestar: solo prioridad") + ")"
+	case sys.DNDAlarms:
+		return " (" + L(c.Lang, "Não Perturbe: só alarmes", "Do Not Disturb: alarms only", "No molestar: solo alarmas") + ")"
+	}
+	if sys.GOOS == "windows" {
+		return " (" + L(c.Lang, "Não Perturbe: o Windows não respondeu", "Do Not Disturb: Windows did not answer", "No molestar: Windows no respondió") + ")"
+	}
+	return ""
 }
 
 func msLabel(ms int64) string {
