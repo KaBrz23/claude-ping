@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1]
+
+### Added
+- Mod: plain `/ping` answers short forms right away (no model round trip) and `/ping` alone opens a panel with buttons (on/off, mute, test, mode per type). Without mod support, `/ping:ping` keeps working.
+
+### Changed
+- Removed `/ping name` and `/ping icon`; added `status --json` (used by the panel).
+- Windows: the toast AppID follows the sender name, so a renamed sender shows up right away.
+- READMEs: "start here" section, grouped commands, rules and modes examples.
+
 ## [0.1.0]
 
 Initial release.

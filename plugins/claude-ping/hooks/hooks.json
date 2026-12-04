@@ -1,5 +1,8 @@
 {
   "description": "Ping: one native binary handles every event (no forks, async).",
+  "modules": [
+    "./register.tsx"
+  ],
   "hooks": {
     "UserPromptSubmit": [
       {
