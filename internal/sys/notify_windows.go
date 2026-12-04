@@ -4,11 +4,7 @@ package sys
 
 import (
 	"os"
-	"runtime"
 	"time"
-
-	"github.com/go-ole/go-ole"
-	"github.com/go-ole/go-ole/oleutil"
 )
 
 const GOOS = "windows"
@@ -28,28 +24,6 @@ func PlaySoundFile(t Toast) {
 func Remove(tag, group string) { _ = RemoveToast(tag, group) }
 
 func RemoveAllGroup(group string) { _ = RemoveGroup(group) }
-
-// Speak fala um texto curto com o SAPI (voz padrão do Windows).
-func Speak(text string) {
-	runtime.LockOSThread()
-	defer runtime.UnlockOSThread()
-	if err := ole.CoInitializeEx(0, ole.COINIT_APARTMENTTHREADED); err != nil {
-		// já inicializada nesta thread é aceitável
-		_ = err
-	}
-	defer ole.CoUninitialize()
-	u, err := oleutil.CreateObject("SAPI.SpVoice")
-	if err != nil {
-		return
-	}
-	defer u.Release()
-	d, err := u.QueryInterface(ole.IID_IDispatch)
-	if err != nil {
-		return
-	}
-	defer d.Release()
-	_, _ = oleutil.CallMethod(d, "Speak", text)
-}
 
 // SleepMs auxiliar usado nos testes de latência.
 func SleepMs(ms int) { time.Sleep(time.Duration(ms) * time.Millisecond) }

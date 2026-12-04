@@ -145,6 +145,7 @@ Actívalo o apágalo con `/ping <tipo> on|silent|off` (silent = aparece sin soni
 |---|---|
 | `/ping <tipo> sound <nombre\|archivo\|default\|none>` / `sounds` | sonido por tipo / reproduce todos los sonidos |
 | `/ping voice on\|off` | voz corta ("proyecto terminó"), apagada por defecto |
+| `/ping voice list\|test\|auto\|<nombre>` | lista las voces locales, oye una muestra, elección automática, elige una (sin conexión, sin voz en la nube) |
 | `/ping privacy on\|off` | oculta el fragmento de la respuesta en todos lados |
 | `/ping snippet on\|off` | muestra el inicio de la respuesta en el aviso |
 | `/ping tray on\|off` / `tray hotkey Ctrl+Alt+P` | patito en la bandeja / su atajo (Windows) |

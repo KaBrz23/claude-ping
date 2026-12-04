@@ -145,6 +145,7 @@ Ligue ou desligue com `/ping <tipo> on|silent|off` (silent = aparece sem som). O
 |---|---|
 | `/ping <tipo> sound <nome\|arquivo\|default\|none>` / `sounds` | som por tipo / toca todos os sons |
 | `/ping voice on\|off` | voz curta ("projeto terminou"), desligada por padrão |
+| `/ping voice list\|test\|auto\|<nome>` | lista as vozes locais, ouve uma amostra, escolha automática, escolhe uma (offline, sem voz na nuvem) |
 | `/ping privacy on\|off` | esconde o trecho da resposta em todo lugar |
 | `/ping snippet on\|off` | mostra o começo da resposta no aviso |
 | `/ping tray on\|off` / `tray hotkey Ctrl+Alt+P` | pato na bandeja / o atalho dele (Windows) |

@@ -282,7 +282,7 @@ func notifyEvent(cfg *core.Config, lang string, ev *core.Event, sess core.Sessio
 			sys.TerminalBell(toast.Title + ": " + toast.Body)
 		}
 		if d.Voice {
-			sys.Speak(speakText(lang, &sess, t))
+			sys.Speak(core.SpeakPhrase(lang, sess.Project, t), sys.SpeakOpts{Lang: lang, Voice: cfg.VoiceName})
 		}
 		sys.PlaySoundFile(toast)
 		if !forced {
@@ -290,14 +290,6 @@ func notifyEvent(cfg *core.Config, lang string, ev *core.Event, sess core.Sessio
 		}
 	}
 	wg.Wait()
-}
-
-func speakText(lang string, sess *core.Session, t string) string {
-	name := sess.Project
-	if name == "" {
-		name = "Claude"
-	}
-	return name + ", " + strings.ToLower(core.T(lang, "t."+t))
 }
 
 func removePending(sid, id string) {

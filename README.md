@@ -145,6 +145,7 @@ Turn one on or off with `/ping <type> on|silent|off` (silent = shows without sou
 |---|---|
 | `/ping <type> sound <name\|file\|default\|none>` / `sounds` | sound per type / play every sound |
 | `/ping voice on\|off` | short voice ("project done"), off by default |
+| `/ping voice list\|test\|auto\|<name>` | list the local voices, hear a sample, automatic pick, choose one (offline, no cloud voices) |
 | `/ping privacy on\|off` | hide the answer snippet everywhere |
 | `/ping snippet on\|off` | show the start of the answer in the notice |
 | `/ping tray on\|off` / `tray hotkey Ctrl+Alt+P` | tray duck / its hotkey (Windows) |

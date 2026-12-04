@@ -58,6 +58,7 @@ PHONE AND WEBHOOK
 
 LOOK AND SOUND
 /ping voice on|off          short voice ("project done"), off by default
+/ping voice list|test|auto|<name>  list local voices, hear a sample, automatic choice, pick one
 /ping privacy on|off        hide the answer snippet everywhere
 /ping snippet on|off        show the start of the answer in the notice
 /ping tray on|off | tray hotkey Ctrl+Alt+P   tray duck and hotkey (Windows)
@@ -119,6 +120,7 @@ CELULAR E WEBHOOK
 
 VISUAL E SOM
 /ping voice on|off          voz curta ("projeto terminou"), desligada por padrão
+/ping voice list|test|auto|<nome>  lista as vozes locais, ouve uma amostra, escolha automática, escolhe uma
 /ping privacy on|off        esconde o trecho da resposta em todo lugar
 /ping snippet on|off        mostra o começo da resposta no aviso
 /ping tray on|off | tray hotkey Ctrl+Alt+P   pato na bandeja e atalho (Windows)
@@ -180,6 +182,7 @@ CELULAR Y WEBHOOK
 
 ASPECTO Y SONIDO
 /ping voice on|off          voz corta ("proyecto terminó"), apagada por defecto
+/ping voice list|test|auto|<nombre>  lista las voces locales, oye una muestra, elección automática, elige una
 /ping privacy on|off        oculta el fragmento de la respuesta en todos lados
 /ping snippet on|off        muestra el inicio de la respuesta en el aviso
 /ping tray on|off | tray hotkey Ctrl+Alt+P   patito en la bandeja y atajo (Windows)

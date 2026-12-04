@@ -12,7 +12,8 @@ func Notify(t Toast) error                                { return nil }
 func PlaySoundFile(t Toast)                               {}
 func Remove(tag, group string)                            {}
 func RemoveAllGroup(group string)                         {}
-func Speak(text string)                                   {}
+func Speak(text string, o SpeakOpts)                      {}
+func Voices() []Voice                                     { return nil }
 func OriginPrompt(project string) (core.Window, []string) { return Origin(project) }
 func Origin(project string) (core.Window, []string)       { return core.Window{}, nil }
 func ValidWindow(w core.Window) bool                      { return false }

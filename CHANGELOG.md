@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.5]
+
 ### Fixed
 - Windows: Do Not Disturb was read from the wrong state (the first hour after installing Windows), so it never matched the real Do Not Disturb / Focus assist. It now reads the Windows 11 Do Not Disturb profile (off, priority only, alarms only) and `/ping doctor` shows the level.
 - Privacy mode still sent the project name in the `project` field of the generic webhook JSON.
@@ -16,6 +18,11 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 - `/ping:ping` and the sentence translator now know `burst`, `delay`, `away`, `snooze`, `escalation`, `tray`, `status` and `webhook details`; the mod also answers `silenciar`, `desmutar`, `language` and the Spanish words (`ayuda`, `regla`, `recordar`...) right away. A test checks that every word the mod sends straight to the binary is a real command.
 - Docs: CONTRIBUTING rewritten (layout, test variables, how to add a command), README limitations say what `presentation` and `dnd` detect on Windows, the scope notes no longer promise screen-sharing detection.
+- Voice sounds natural and no longer blocks the hook: it speaks from a detached process with short human sentences per notice type and language ("O projeto ddce frontend terminou.", "ddce frontend needs your permission."), the project name made speakable (kebab/snake/camel split, paths and symbols dropped).
+- Windows uses the OneCore voices (`Windows.Media.SpeechSynthesis`) and falls back to the desktop SAPI; macOS `say` prefers Premium/Enhanced voices of the language; Linux uses `spd-say`/`espeak-ng` with the language voice, and `piper` when `CLAUDE_PING_PIPER_MODEL` points to a model. Everything stays local: cloud ("Online") voices are never used.
+
+### Added
+- `/ping voice list`, `/ping voice test`, `/ping voice <name>` and `/ping voice auto` to see, hear and choose the voice.
 
 ## [0.1.4]
 
@@ -72,7 +79,8 @@ Initial release.
 - Windows, macOS (universal) and Linux (x86_64, aarch64) builds, CI on all three systems.
 - Everything that leaves the machine is opt-in, configured only in the personal config (never in project config); secrets are masked; no telemetry.
 
-[Unreleased]: https://github.com/KaBrz23/claude-ping/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/KaBrz23/claude-ping/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/KaBrz23/claude-ping/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/KaBrz23/claude-ping/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/KaBrz23/claude-ping/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/KaBrz23/claude-ping/compare/v0.1.1...v0.1.2

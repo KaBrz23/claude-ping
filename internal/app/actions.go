@@ -311,6 +311,6 @@ func fireReminder(cfg *core.Config, lang string, r core.Reminder) {
 	_ = sys.Notify(t)
 	sys.PlaySoundFile(t)
 	if cfg.Voice {
-		sys.Speak(body)
+		sys.Speak(core.SpeakText(body), sys.SpeakOpts{Lang: lang, Voice: cfg.VoiceName})
 	}
 }

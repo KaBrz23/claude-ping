@@ -309,22 +309,6 @@ func PlayFile(path string) {
 	}
 }
 
-// Speak fala o texto (spd-say, depois espeak-ng/espeak).
-func Speak(text string) {
-	text = stripCtl(text)
-	if text == "" {
-		return
-	}
-	switch {
-	case have("spd-say"):
-		_, _ = run(15*time.Second, "spd-say", "-w", "--", text)
-	case have("espeak-ng"):
-		_, _ = run(15*time.Second, "espeak-ng", "--", text)
-	case have("espeak"):
-		_, _ = run(15*time.Second, "espeak", "--", text)
-	}
-}
-
 // OpenURI abre uma URI com xdg-open.
 func OpenURI(uri string) {
 	if uri != "" && have("xdg-open") {
@@ -477,4 +461,52 @@ func UserState() (presentation, quiet bool) {
 		}
 	}
 	return false, quiet
+}
+
+// Voices lista as vozes do espeak-ng (as de spd-say e piper são escolhidas pelo idioma/ambiente).
+func Voices() []Voice {
+	bin := "espeak-ng"
+	if !have(bin) {
+		bin = "espeak"
+		if !have(bin) {
+			return nil
+		}
+	}
+	out, err := run(3*time.Second, bin, "--voices")
+	if err != nil {
+		return nil
+	}
+	return parseEspeakVoices(out)
+}
+
+// Speak fala o texto sem bloquear o hook. Ordem: piper (se CLAUDE_PING_PIPER_MODEL apontar
+// para um modelo .onnx e houver piper e aplay), spd-say, espeak-ng, espeak. Tudo local.
+func Speak(text string, o SpeakOpts) {
+	text = stripCtl(text)
+	if text == "" {
+		return
+	}
+	if m := os.Getenv("CLAUDE_PING_PIPER_MODEL"); m != "" && fileExists(m) && have("piper") && have("aplay") {
+		_ = startBg("sh", "-c", `printf '%s' "$1" | piper --model "$2" --output_raw | aplay -q -r 22050 -f S16_LE -t raw -`, "sh", text, m)
+		return
+	}
+	tag := LangTag(o.Lang)
+	switch {
+	case have("spd-say"):
+		args := []string{"-l", tag, "-r", "5"}
+		if o.Voice != "" {
+			args = append(args, "-y", o.Voice)
+		}
+		_ = startBg("spd-say", append(args, "--", text)...)
+	case have("espeak-ng"), have("espeak"):
+		bin := "espeak-ng"
+		if !have(bin) {
+			bin = "espeak"
+		}
+		id := strings.ToLower(tag)
+		if v, ok := PickVoice(Voices(), o.Lang, o.Voice); ok {
+			id = v.ID
+		}
+		_ = startBg(bin, "-v", id, "-s", "160", "--", text)
+	}
 }
