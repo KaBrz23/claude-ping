@@ -18,6 +18,18 @@ const SHORT = new Set([
   'error', 'erro', 'subagent', 'subagente', 'task', 'tarefa', 'denied', 'negada', 'connector', 'conector',
   'compact', 'compactando',
 ])
+// Comandos curtos que aceitam texto livre ou várias opções depois do verbo.
+const LONG_FORMS = new Set(['remind', 'rule', 'quiet', 'mode', 'modo', 'webhook', 'phone', 'lang', 'test', 'testar', 'teste'])
+
+// Forma curta: começa com um verbo do ping e é curta (até 3 palavras), ou é um dos que aceitam texto/opções.
+// "silencia tudo por 5 minutos" começa com verbo mas é frase: vai para o modelo traduzir.
+function isShortForm(parts: string[]): boolean {
+  const head = (parts[0] ?? '').toLowerCase()
+  if (!SHORT.has(head)) return false
+  if (parts.length <= 3) return true
+  return LONG_FORMS.has(head) || parts.some(p => p.startsWith('--'))
+}
+
 const NEXT_MODE: Record<string, string> = { on: 'silent', silent: 'off', off: 'on' }
 const MODE_LABEL: Record<string, string> = { on: 'com som', silent: 'sem som', off: 'desligado' }
 
@@ -80,6 +92,68 @@ async function act($: any, args: string[]) {
   await refresh($, r.text.split('\n')[0])
 }
 
+// Frase livre: o modelo traduz em formas curtas (mesmas regras do commands/ping.md), o mod roda e mostra.
+const RULES = `You translate a user's request about "Ping", a notification tool for Claude Code, into its CLI short forms.
+Answer ONLY with JSON: {"commands": [["arg1","arg2"], ...], "ask": "<one short question, or empty>"}.
+Each command is the argv list of one CLI run. For rule/quiet/mode add, put the user's original phrase in --text.
+Ambiguous (which project? how long? which channel?): no commands, one short question in "ask", in the user's language.
+Out of scope (summaries, history, answering permission prompts): no commands, say so briefly in "ask".
+
+Short forms (types: done=terminou, permission=permissao, waiting=esperando, error=erro, subagent, task, denied, connector, compact):
+- 'on' / 'off', 'mute 30m', 'unmute', 'once', 'only here', 'only <type>', 'all'
+- 'mute project <name> [time]', 'off project <name>', 'on project <name>', 'mute this'
+- '<type> on|silent|off', '<type> sound <Name|file|default|none>'
+- 'short <secs|off>', 'focus on|off', 'dnd on|off', 'presentation on|off', 'privacy on|off', 'snippet on|off', 'voice on|off'
+- 'quiet add --days daily|weekdays|weekend|mon,tue --from 12:00 --to 13:00 [--only error,permission] [--off] --text "<original phrase>"', 'quiet list', 'quiet rm <n>'
+- 'rule add [--type T] [--project P] [--contains WORD] [--min 5m] [--branch B] [--phone] [--webhook] [--voice] [--sound S] [--urgent] [--mute] [--silent] [--force] --text "<original phrase>"', 'rules', 'rule rm <id or phrase>'
+- 'mode add <name> --types error,permission[:silent] [--sound S] [--phone] --text "<phrase>"', 'mode <name>', 'mode off', 'mode list', 'mode rm <name>'
+- 'remind 30m review the PR', 'reminders', 'reminders clear'
+- 'phone' (setup + QR + test), 'phone test|off|private on|details on|reset|server <url>|show', 'webhook <url>|test|off'
+- 'sounds', 'lang pt-br|en|es', 'test [type]', 'doctor', 'reset'
+
+Examples:
+- "silencia tudo por 1 hora" / "modo reunião" -> 'mute 1h'
+- "se o deploy falhar me manda no celular" -> 'rule add --type error --contains deploy --phone --text "se o deploy falhar me manda no celular"'
+- "silencia todo dia das 12h às 13h" -> 'quiet add --days daily --from 12:00 --to 13:00 --text "..."'
+- "fim de semana só erro" -> 'quiet add --days weekend --from 00:00 --to 24:00 --only error --text "..."'
+- "cria um modo deploy: só erro e permissão, som alto, celular" -> 'mode add deploy --types error,permission --sound Looping.Alarm4 --phone --text "..."'
+- "lembra em 30 min de revisar o PR" -> 'remind 30m revisar o PR'
+- "apaga a regra do deploy" -> 'rule rm deploy'
+
+Never offer to summarize the session, answer questions about history, or answer permission prompts: that is out of scope for Ping.
+`
+
+const PLAN_SCHEMA = {
+  type: 'object',
+  properties: {
+    commands: { type: 'array', items: { type: 'array', items: { type: 'string' } } },
+    ask: { type: 'string' },
+  },
+  required: ['commands', 'ask'],
+  additionalProperties: false,
+}
+
+async function sentence($: any, text: string): Promise<string> {
+  const r = await $.model.complete({ model: 'sonnet', system: RULES, prompt: text, schema: PLAN_SCHEMA, maxTokens: 1024 })
+  if (!r.isAnswered) return `Ping: não consegui entender agora (${r.reason}). Tente de novo ou use /ping help.`
+  let plan: { commands?: unknown; ask?: unknown }
+  try {
+    plan = JSON.parse(String(r.text).replace(/^```(?:json)?\s*|\s*```$/g, ''))
+  } catch {
+    return 'Ping: não entendi a frase. Tente de outro jeito ou use /ping help.'
+  }
+  const cmds = (Array.isArray(plan.commands) ? plan.commands : [])
+    .filter((c): c is unknown[] => Array.isArray(c) && c.length > 0 && SHORT.has(String(c[0]).toLowerCase()))
+    .map(c => c.map(String))
+  const ask = typeof plan.ask === 'string' ? plan.ask : ''
+  if (cmds.length === 0) return `Ping: ${ask || 'não achei nada para mudar. Veja /ping help.'}`
+  const out: string[] = []
+  for (const c of cmds) out.push(`> ping ${c.join(' ')}\n${(await ping($, c)).text}`)
+  if (cmds.some(c => ['rule', 'quiet', 'mode'].includes((c[0] ?? '').toLowerCase()))) out.push((await ping($, ['rules'])).text)
+  await refresh($)
+  return out.join('\n\n')
+}
+
 async function answer($: any, args: string) {
   const parts = splitArgs((args ?? '').trim())
   if (parts.length === 0) {
@@ -88,7 +162,7 @@ async function answer($: any, args: string) {
     const r = await ping($, [])
     return { text: r.text, isTextDisplayOnly: true as const }
   }
-  if (SHORT.has((parts[0] ?? '').toLowerCase())) {
+  if (isShortForm(parts)) {
     const r = await ping($, parts)
     await refresh($)
     return { text: r.text, isTextDisplayOnly: true as const }
@@ -109,8 +183,7 @@ export const register: Register = on => {
   on('command.run', { command: 'ping' }, async ($, e) => {
     const done = await answer($, e.args)
     if (done) return done
-    void $.prompt.submit({ text: `/ping:ping ${e.args}` })
-    return { text: 'Ping: pedindo ao Claude para aplicar a frase.', isTextDisplayOnly: true as const }
+    return { text: await sentence($, splitArgs(e.args ?? '').join(' ')), isTextDisplayOnly: true as const }
   })
 
   // Com o mod ativo, /ping já cobre tudo: esconde /ping:ping do menu (digitado por extenso ainda roda).

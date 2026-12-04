@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.3]
+
+### Fixed
+- `/ping <sentence>` did nothing: the mod now translates the sentence into short forms itself (one model call), runs them and shows the result, instead of handing it to `/ping:ping`.
+- A sentence starting with a command word ("silencia tudo por 5 minutos") is no longer run as a short form.
+
 ## [0.1.2]
 
 ### Changed
