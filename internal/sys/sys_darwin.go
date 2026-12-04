@@ -93,6 +93,8 @@ func OpenURI(uri string) {
 
 // Origin descobre o app (terminal/editor) de onde o Claude Code roda: bundle id do ambiente
 // e cadeia de processos (ps). Window.Exe guarda o bundle id.
+func OriginPrompt(project string) (core.Window, []string) { return Origin(project) }
+
 func Origin(project string) (core.Window, []string) {
 	var chain []string
 	if out, err := run(cmdTimeout, "ps", "-axo", "pid=,ppid=,comm="); err == nil {

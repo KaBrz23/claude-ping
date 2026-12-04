@@ -159,7 +159,50 @@ var appByExe = map[string]string{
 // Origin descobre a janela de onde esta execução (via Claude Code) foi iniciada.
 // Uma única foto dos processos; sobe pelos pais. Se a cadeia do Windows quebrou
 // (processo pai do MSYS já saiu), devolve o que achou (pode ser vazio).
-func Origin(project string) (core.Window, []string) {
+func Origin(project string) (core.Window, []string) { return origin(project, false) }
+
+// OriginPrompt: como Origin, mas chamado quando o usuário acabou de enviar um pedido; nesse instante
+// a janela em primeiro plano é, quase certamente, a da sessão (resolve várias janelas do mesmo
+// programa e correntes de processos quebradas, como o mintty do Git Bash).
+func OriginPrompt(project string) (core.Window, []string) { return origin(project, true) }
+
+var (
+	pAttachConsole    = kernel32.NewProc("AttachConsole")
+	pFreeConsole      = kernel32.NewProc("FreeConsole")
+	pGetConsoleWindow = kernel32.NewProc("GetConsoleWindow")
+)
+
+// consoleWindowOf devolve a janela visível do console de um processo (via AttachConsole).
+func consoleWindowOf(ws []winInfo, pid uint32) (winInfo, bool) {
+	pFreeConsole.Call()
+	r, _, _ := pAttachConsole.Call(uintptr(pid))
+	if r == 0 {
+		return winInfo{}, false
+	}
+	h, _, _ := pGetConsoleWindow.Call()
+	pFreeConsole.Call()
+	if h == 0 {
+		return winInfo{}, false
+	}
+	for _, w := range ws {
+		if w.HWND == h {
+			if w.Owner != 0 { // pseudo-console: a dona é a janela do terminal
+				for _, c := range ws {
+					if c.HWND == w.Owner && c.Visible {
+						return c, true
+					}
+				}
+				return winInfo{}, false
+			}
+			if w.Visible {
+				return w, true
+			}
+		}
+	}
+	return winInfo{}, false
+}
+
+func origin(project string, atPrompt bool) (core.Window, []string) {
 	procs, kids := snapshot()
 	ws := enumWindows()
 	var chain []string
@@ -215,6 +258,16 @@ func Origin(project string) (core.Window, []string) {
 					}
 				}
 			}
+			if found.HWND == 0 {
+				if _, isShell := shellNames[pi.Exe]; isShell {
+					if c, ok := consoleWindowOf(ws, pi.PID); ok {
+						found, foundExe = c, procs[c.PID].Exe
+						if foundExe == "" {
+							foundExe = "conhost.exe"
+						}
+					}
+				}
+			}
 			if found.HWND != 0 {
 				break
 			}
@@ -224,6 +277,37 @@ func Origin(project string) (core.Window, []string) {
 		}
 		pid = pi.PPID
 	}
+	if found.HWND == 0 && os.Getenv("TERM_PROGRAM") == "mintty" {
+		// mintty se desacopla do processo que o abriu: a corrente do Windows quebra. Acha pela classe.
+		fh, _ := foreground()
+		var cands []winInfo
+		for _, c := range ws {
+			if c.Class == "mintty" && c.Visible {
+				cands = append(cands, c)
+				if c.HWND == fh {
+					cands = []winInfo{c}
+					break
+				}
+			}
+		}
+		if len(cands) >= 1 && (len(cands) == 1 || !atPrompt) {
+			found, foundExe = cands[0], "mintty.exe"
+		}
+	}
+	if atPrompt {
+		fh, fpid := foreground()
+		for _, c := range ws {
+			if c.HWND != fh || !c.Visible {
+				continue
+			}
+			fexe := procs[fpid].Exe
+			if found.HWND == 0 && appByExe[fexe] != "" && fexe != "conhost.exe" && fexe != "openconsole.exe" {
+				found, foundExe = c, fexe // corrente quebrada: adota a janela da frente
+			} else if found.HWND != 0 && found.PID == fpid {
+				found = c // mesma aplicação com várias janelas: a da frente é a certa
+			}
+		}
+	}
 	w := core.Window{Shell: shell}
 	if found.HWND != 0 {
 		w.HWND = uint64(found.HWND)
@@ -232,6 +316,11 @@ func Origin(project string) (core.Window, []string) {
 		w.Exe = strings.TrimSuffix(foundExe, ".exe")
 		if a, ok := appByExe[foundExe]; ok {
 			w.App = a
+		} else if sh, isShell := shellNames[foundExe]; isShell {
+			w.App = "conhost" // console clássico: o rótulo vem do shell
+			if w.Shell == "" {
+				w.Shell = sh
+			}
 		} else {
 			w.App = strings.TrimSuffix(foundExe, ".exe")
 		}

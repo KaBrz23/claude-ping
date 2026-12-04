@@ -73,7 +73,11 @@ func RunHook(stdin []byte) {
 		needOrigin = !sys.ValidWindow(cur.Win)
 	}
 	if needOrigin {
-		win, _ = sys.Origin(project)
+		if ev.Name == "UserPromptSubmit" {
+			win, _ = sys.OriginPrompt(project)
+		} else {
+			win, _ = sys.Origin(project)
+		}
 	}
 
 	trace("origin")

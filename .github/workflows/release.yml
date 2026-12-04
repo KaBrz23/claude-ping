@@ -1,0 +1,218 @@
+# Release workflow.
+#
+# Trigger: pushing a tag `vX.Y.Z`.
+#
+# Why the tag is moved: the development repository does NOT track the compiled binaries
+# (plugins/claude-ping/bin/claude-ping-* is in .gitignore). But `/plugin marketplace add
+# KaBrz23/claude-ping` installs straight from git, so the commit users install from must contain
+# the binaries. Mechanics:
+#   1. build every binary (jobs `build-unix-windows` and `build-darwin`);
+#   2. in job `publish`, check out the tagged commit, copy the binaries into plugins/claude-ping/bin/,
+#      `git add -f` them (they are ignored) and create ONE commit on top of the tagged commit.
+#      The commit is detached (no branch is advanced from the development history);
+#   3. force-move the tag `vX.Y.Z` to that release commit and force-push it. The tag therefore points to
+#      "source + binaries". Because the release commit's parent is the original tagged commit, the
+#      source history is intact;
+#   4. also force-push the same commit to the branch `release` (a moving pointer to the latest release,
+#      for people who prefer `/plugin marketplace add KaBrz23/claude-ping@release`);
+#   5. create (or update) the GitHub Release with the binaries attached and the notes of the matching
+#      CHANGELOG.md section.
+#
+# Permissions: `contents: write` is needed to push the tag/branch and create the Release. The default
+# GITHUB_TOKEN is enough. Pushes made with GITHUB_TOKEN do not start new workflow runs, so moving the
+# tag does not retrigger this workflow; a guard below also makes a re-run idempotent.
+#
+# Requirements on the repository: no tag-protection ruleset that forbids updating `v*` tags for
+# github-actions[bot] (the tag move is a forced update), and no branch protection on `release`.
+# Re-running the workflow for the same tag is safe: it rebuilds from the ORIGINAL commit when the tag
+# still points to it; if the tag was already moved, the guard in `publish` stops early.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  CGO_ENABLED: "0"
+
+jobs:
+  build-unix-windows:
+    name: build (windows + linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p out
+          LD="-s -w -X main.version=${VERSION}"
+
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$LD" \
+            -o out/claude-ping-windows.exe ./cmd/claude-ping
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "$LD -H windowsgui" \
+            -o out/claude-ping-windows-gui.exe ./cmd/claude-ping
+          GOOS=linux GOARCH=amd64 go build -trimpath -ldflags "$LD" \
+            -o out/claude-ping-linux-x86_64 ./cmd/claude-ping
+          GOOS=linux GOARCH=arm64 go build -trimpath -ldflags "$LD" \
+            -o out/claude-ping-linux-aarch64 ./cmd/claude-ping
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-unix-windows
+          path: out/*
+          if-no-files-found: error
+
+  build-darwin:
+    name: build (macOS universal)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: build and lipo
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p out tmp
+          LD="-s -w -X main.version=${VERSION}"
+
+          GOOS=darwin GOARCH=amd64 go build -trimpath -ldflags "$LD" -o tmp/claude-ping-darwin-amd64 ./cmd/claude-ping
+          GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags "$LD" -o tmp/claude-ping-darwin-arm64 ./cmd/claude-ping
+          lipo -create -output out/claude-ping-darwin tmp/claude-ping-darwin-amd64 tmp/claude-ping-darwin-arm64
+          lipo -info out/claude-ping-darwin
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-darwin
+          path: out/*
+          if-no-files-found: error
+
+  publish:
+    name: commit binaries, move tag, create release
+    needs: [build-unix-windows, build-darwin]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: guard (already published?)
+        id: guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git cat-file -e "HEAD:plugins/claude-ping/bin/claude-ping-windows.exe" 2>/dev/null; then
+            echo "The tag ${GITHUB_REF_NAME} already points to a release commit with binaries; nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/download-artifact@v4
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: put binaries in the plugin
+        if: steps.guard.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -l artifacts
+          dest=plugins/claude-ping/bin
+          mkdir -p "$dest"
+          for f in claude-ping-windows.exe claude-ping-windows-gui.exe claude-ping-darwin \
+                   claude-ping-linux-x86_64 claude-ping-linux-aarch64; do
+            test -s "artifacts/$f" || { echo "missing artifact: $f"; exit 1; }
+            cp "artifacts/$f" "$dest/$f"
+          done
+          chmod +x "$dest"/claude-ping "$dest"/claude-ping-darwin \
+                   "$dest"/claude-ping-linux-x86_64 "$dest"/claude-ping-linux-aarch64 \
+                   "$dest"/claude-ping-windows.exe "$dest"/claude-ping-windows-gui.exe
+
+      - name: release commit, move tag, push release branch
+        if: steps.guard.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout --detach
+          # the binaries are ignored by .gitignore on purpose: -f is required
+          git add -f plugins/claude-ping/bin/
+          # keep the executable bit in git (matters for linux/macOS installs from git)
+          git update-index --chmod=+x \
+            plugins/claude-ping/bin/claude-ping \
+            plugins/claude-ping/bin/claude-ping-darwin \
+            plugins/claude-ping/bin/claude-ping-linux-x86_64 \
+            plugins/claude-ping/bin/claude-ping-linux-aarch64 \
+            plugins/claude-ping/bin/claude-ping-windows.exe \
+            plugins/claude-ping/bin/claude-ping-windows-gui.exe
+          git commit -m "release ${GITHUB_REF_NAME}: add compiled binaries"
+
+          # move the tag to the release commit (forced update of the tag we were triggered by)
+          git tag -f "${GITHUB_REF_NAME}" HEAD
+          git push --force origin "refs/tags/${GITHUB_REF_NAME}"
+
+          # moving pointer to the latest release
+          git push --force origin "HEAD:refs/heads/release"
+
+      - name: release notes from CHANGELOG.md
+        if: steps.guard.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          # prints the body of "## [VERSION]" up to the next "## [" heading
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { on=1; next }
+            on && /^## \[/ { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "Release ${GITHUB_REF_NAME}. See CHANGELOG.md." > notes.md
+          fi
+          cat notes.md
+
+      - name: create or update the GitHub Release
+        if: steps.guard.outputs.skip != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=$(ls artifacts/*)
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release edit "${GITHUB_REF_NAME}" --title "claude-ping ${GITHUB_REF_NAME}" --notes-file notes.md
+            gh release upload "${GITHUB_REF_NAME}" $files --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" $files \
+              --verify-tag \
+              --title "claude-ping ${GITHUB_REF_NAME}" \
+              --notes-file notes.md
+          fi

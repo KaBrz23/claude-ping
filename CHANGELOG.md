@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0]
+
+Initial release.
+
+### Added
+- Single native Go binary that handles every Claude Code hook (no extra processes, notice in about 100 ms on the author's Windows 11 machine).
+- Nine notification types: done, permission, waiting and error (on by default); subagent, task, denied, connector and compact (off by default).
+- Notice content: project, git branch, duration and the start of the last answer (hidden in privacy mode), with a Ping the rubber duck pose and color per type.
+- "Open in <app>" button (VS Code, Cursor, Windows Terminal, Git Bash, PowerShell, cmd, JetBrains...) that focuses the exact tab when possible (Windows Terminal via UI Automation) or else the window.
+- Muting and scope: `on`, `off`, `mute <time>`, `unmute`, `once`, `only here`, `only <type>`, `all`, per-project (`mute project`, `off project`, `mute this`) and per-type (`<type> on|silent|off`) controls.
+- Filters: short answer, focused window, system Do Not Disturb, quiet hours, and presentation mode (screen sharing / full screen) that holds notices.
+- Noise reduction: short wait before "waiting" and "permission" that cancels if you answered, no "waiting" while a subagent runs, burst grouping, notices removed from the notification center when you return to the session.
+- Reminders: snooze button, escalation ladder (0 / 5 / 15 min) and personal reminders (`/ping remind 30m review the PR`).
+- Away detection (locked or idle PC) that sends the notice to the phone.
+- Rules and named modes written in natural language (Portuguese, English, Spanish) that Claude turns into `/ping` commands; the binary applies them.
+- Sounds per type (system sounds or your own file) and an optional short voice (off by default).
+- Channels: native toast, Windows tray duck with counter and global hotkey (Ctrl+Alt+P), terminal OSC 9 (config option), phone push through ntfy (secret random topic, QR code, privacy defaults) and Slack/Teams/Discord webhook.
+- Customizable sender name (`/ping name <text>`, default "Claude Code") and custom icon (`/ping icon <file.png>`).
+- `/ping test` (one of each type) and `/ping doctor` (what is missing and why a notice did not show).
+- Languages: Portuguese, English and Spanish.
+- Windows, macOS (universal) and Linux (x86_64, aarch64) builds, CI on all three systems.
+- Everything that leaves the machine is opt-in, configured only in the personal config (never in project config); secrets are masked; no telemetry.
+
+[Unreleased]: https://github.com/KaBrz23/claude-ping/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/KaBrz23/claude-ping/releases/tag/v0.1.0

@@ -337,6 +337,8 @@ func OpenURI(uri string) {
 // Origin descobre o terminal/editor de onde o Claude Code roda: ambiente (TERM_PROGRAM, WINDOWID,
 // WT_SESSION...) e cadeia de processos em /proc. HWND guarda o WINDOWID do X11 (se houver);
 // para VS Code/Cursor/Windsurf, Title guarda a pasta do projeto (usada por `code -r`).
+func OriginPrompt(project string) (core.Window, []string) { return Origin(project) }
+
 func Origin(project string) (core.Window, []string) {
 	procs := map[int]procEntry{}
 	pid := os.Getpid()

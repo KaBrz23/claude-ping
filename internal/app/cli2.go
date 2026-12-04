@@ -597,7 +597,7 @@ func (c *CLI) test(args []string) {
 	project := core.ProjectName(c.CWD)
 	var win core.Window
 	{
-		win, _ = sys.Origin(project)
+		win, _ = sys.OriginPrompt(project)
 	}
 	sess := core.Session{SID: "ping-test", CWD: c.CWD, Key: core.ProjectKey(c.CWD), Project: project, Branch: core.GitBranch(c.CWD), Win: win}
 	for i, t := range types {
@@ -633,7 +633,7 @@ func (c *CLI) doctor() {
 	}
 	fmt.Fprintf(c.Out, "%s: %v\n", L(c.Lang, "Host (bandeja/lembretes) rodando", "Host (tray/reminders) running", "Host (bandeja/recordatorios) activo"), HostRunning())
 	project := core.ProjectName(c.CWD)
-	w, chain := sys.Origin(project)
+	w, chain := sys.OriginPrompt(project)
 	fmt.Fprintf(c.Out, "%s: app=%s (%s) shell=%s hwnd=%d · %s\n", L(c.Lang, "Janela de origem detectada", "Detected origin window", "Ventana de origen detectada"), w.App, AppLabel(c.Lang, w), w.Shell, w.HWND, strings.Join(chain, " < "))
 	pres, quiet := sys.UserState()
 	fmt.Fprintf(c.Out, "%s: %s=%v %s=%v · %s=%ds · %s=%v\n", L(c.Lang, "Agora", "Now", "Ahora"),
