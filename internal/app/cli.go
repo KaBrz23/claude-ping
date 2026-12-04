@@ -1,6 +1,7 @@
 package app
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"os"
@@ -138,7 +139,11 @@ func (c *CLI) Run(args []string) int {
 	}
 	switch cmd {
 	case "status", "estado":
-		c.status()
+		if len(rest) > 0 && rest[0] == "--json" {
+			c.statusJSON()
+		} else {
+			c.status()
+		}
 	case "on", "ligar", "liga":
 		c.Cfg.Enabled = true
 		c.save()
@@ -214,19 +219,6 @@ func (c *CLI) Run(args []string) int {
 		c.say("Botão de adiar: %d min.", "Snooze button: %d min.", "Botón de posponer: %d min.", c.Cfg.SnoozeMin)
 	case "lang", "idioma", "language":
 		c.langCmd(rest)
-	case "name", "nome", "nombre":
-		if len(rest) == 0 || norm(rest[0]) == "reset" || norm(rest[0]) == "padrao" {
-			c.Cfg.Name = ""
-		} else {
-			c.Cfg.Name = strings.TrimSpace(strings.Join(rest, " "))
-		}
-		c.save()
-		{
-			sys.Register(IconPath(&c.Cfg, "app"), c.Cfg.AppName())
-		}
-		c.say("Nome do remetente nos avisos: %s", "Sender name on notices: %s", "Nombre del remitente en los avisos: %s", c.Cfg.AppName())
-	case "icon", "icone":
-		c.icon(rest)
 	case "sounds", "sons":
 		c.sounds(rest)
 	case "test", "testar", "teste":
@@ -599,24 +591,6 @@ func (c *CLI) langCmd(args []string) {
 	c.say("Idioma: português (Brasil).", "Language: English.", "Idioma: español.")
 }
 
-func (c *CLI) icon(args []string) {
-	if len(args) == 0 || norm(args[0]) == "reset" || norm(args[0]) == "padrao" {
-		c.Cfg.Icon = ""
-		c.save()
-		c.say("Ícone padrão do Ping.", "Default Ping icon.", "Icono por defecto de Ping.")
-		return
-	}
-	p, _ := filepath.Abs(strings.Join(args, " "))
-	st, err := os.Stat(p)
-	if err != nil || st.IsDir() || !strings.EqualFold(filepath.Ext(p), ".png") {
-		c.say("Use um arquivo .png que exista: %s", "Use an existing .png file: %s", "Usa un archivo .png que exista: %s", p)
-		return
-	}
-	c.Cfg.Icon = p
-	c.save()
-	c.say("Ícone próprio: %s (só nesta máquina).", "Custom icon: %s (this machine only).", "Icono propio: %s (solo en esta máquina).", p)
-}
-
 func (c *CLI) tray(args []string) {
 	if len(args) > 0 {
 		if norm(args[0]) == "hotkey" || norm(args[0]) == "atalho" {
@@ -764,7 +738,7 @@ const helpEN = `/ping                      status
 /ping mode add deploy --types error,permission --sound Looping.Alarm4 --phone | mode deploy | mode off | mode list
 /ping remind 30m review the PR | reminders [clear]
 /ping phone [test|off|private on|details on|reset|server <url>|show] | webhook <url>|test|off
-/ping sounds | voice on|off | name <text> | icon <file.png> | lang pt-br|en|es | privacy on|off
+/ping sounds | voice on|off | lang pt-br|en|es | privacy on|off
 /ping test [type] | doctor | reset`
 
 const helpPT = `/ping                      estado
@@ -781,7 +755,7 @@ const helpPT = `/ping                      estado
 /ping mode add deploy --types error,permission --sound Looping.Alarm4 --phone | mode deploy | mode off | mode list
 /ping remind 30m revisar o PR | reminders [clear]
 /ping phone [test|off|private on|details on|reset|server <url>|show] | webhook <url>|test|off
-/ping sounds | voice on|off | name <texto> | icon <arquivo.png> | lang pt-br|en|es | privacy on|off
+/ping sounds | voice on|off | lang pt-br|en|es | privacy on|off
 /ping test [tipo] | doctor | reset`
 
 const helpES = `/ping                      estado
@@ -798,5 +772,39 @@ const helpES = `/ping                      estado
 /ping mode add deploy --types error,permission --sound Looping.Alarm4 --phone | mode deploy | mode off | mode list
 /ping remind 30m revisar el PR | reminders [clear]
 /ping phone [test|off|private on|details on|reset|server <url>|show] | webhook <url>|test|off
-/ping sounds | voice on|off | name <texto> | icon <archivo.png> | lang pt-br|en|es | privacy on|off
+/ping sounds | voice on|off | lang pt-br|en|es | privacy on|off
 /ping test [tipo] | doctor | reset`
+
+// statusJSON: o estado para o painel do mod (sem texto traduzido no formato).
+func (c *CLI) statusJSON() {
+	cfg := &c.Cfg
+	type row struct {
+		Type  string `json:"type"`
+		Label string `json:"label"`
+		Mode  string `json:"mode"`
+		Sound string `json:"sound"`
+	}
+	out := struct {
+		Version   string `json:"version"`
+		Lang      string `json:"lang"`
+		Enabled   bool   `json:"enabled"`
+		MuteUntil string `json:"mute_until,omitempty"`
+		Mode      string `json:"mode,omitempty"`
+		Phone     bool   `json:"phone"`
+		Voice     bool   `json:"voice"`
+		Rules     int    `json:"rules"`
+		Types     []row  `json:"types"`
+	}{Version: Version, Lang: c.Lang, Enabled: cfg.Enabled, Mode: cfg.Mode, Voice: cfg.Voice, Rules: len(cfg.Rules)}
+	if cfg.MutedAt(time.Now()) {
+		if t, ok := core.ParseTime(cfg.MuteUntil); ok {
+			out.MuteUntil = t.Local().Format("15:04")
+		}
+	}
+	out.Phone = cfg.Phone.Enabled
+	for _, t := range core.AllTypes {
+		m, _, _ := cfg.EffectiveMode(t)
+		out.Types = append(out.Types, row{Type: t, Label: core.TypeAlias(c.Lang, t), Mode: m, Sound: c.soundOf(t)})
+	}
+	b, _ := json.Marshal(out)
+	fmt.Fprintln(c.Out, string(b))
+}

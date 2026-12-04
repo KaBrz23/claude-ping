@@ -3,7 +3,7 @@
 ## Nome do remetente: "Claude Code" (decisão do usuário, 2026-12-03)
 - O nome de aplicativo mostrado nos avisos (AUMID `DisplayName` no Windows, nome do app no macOS/Linux,
   prefixo do título no ntfy e nos webhooks) é **"Claude Code"** por padrão, para que dê para saber de onde
-  o aviso veio. Configurável com `/ping name <texto>` (`/ping name reset` volta ao padrão).
+  o aviso veio. Sem comando para trocar (`/ping name` e `/ping icon` removidos em 2026-12-03: só sujeira).
 - O pato Ping continua sendo o ícone/logo por tipo de aviso e na bandeja.
 - O README declara que é um projeto da comunidade, sem vínculo com a Anthropic, e não usa logos/marcas dela.
 

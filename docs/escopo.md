@@ -44,7 +44,6 @@ perguntas sobre o histórico, não age no Claude.
 ## 5. Sons e voz
 - Som por tipo (do sistema ou arquivo próprio). `/ping sounds` toca cada som com o nome.
 - Voz curta ("ddce terminou"), **desligada por padrão** (`/ping voice on`). Não lê o trecho.
-- `/ping icon <arquivo>`: ícone próprio só na máquina do usuário.
 
 ## 6. Canais
 - Tela (toast nativo), bandeja (pato com contador, anima quando há espera; clique lista as sessões),

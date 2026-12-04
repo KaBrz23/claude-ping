@@ -87,7 +87,6 @@ Each notice shows the project, git branch, duration and the start of the last an
 **Sounds and voice**
 - A sound per type (system sound or your own file): `/ping done sound Glass`, `/ping sounds` plays every sound with its name.
 - Short voice ("project done"), **off by default**: `/ping voice on`. It says only the project and the type, never the answer.
-- `/ping icon <file.png>`: your own icon, only on your machine.
 
 ## Channels
 
@@ -122,8 +121,6 @@ Each notice shows the project, git branch, duration and the start of the last an
 | `/ping tray ...` | tray and hotkey |
 | `/ping voice on\|off`, `snippet on\|off`, `privacy on\|off` | voice, snippet, privacy mode |
 | `/ping sounds` | play every sound |
-| `/ping name <text>` | sender name |
-| `/ping icon <file.png>` | custom icon |
 | `/ping lang pt-br\|en\|es` | language |
 | `/ping test [type]` | one notice of each type |
 | `/ping doctor` | what is missing and why a notice did not show |
@@ -133,7 +130,7 @@ Types: `done`, `permission`, `waiting`, `error`, `subagent`, `task`, `denied`, `
 
 ## Name customization
 
-The sender shown on notices (the app name on Windows, macOS and Linux, and the title prefix on ntfy and webhooks) is **"Claude Code"** by default, so you know where a notice came from. Change it with `/ping name <text>`; `/ping name reset` goes back. The duck stays the icon of each notice and of the tray.
+The sender shown on notices (the app name on Windows, macOS and Linux, and the title prefix on ntfy and webhooks) is **"Claude Code"** by default, so you know where a notice came from. The duck stays the icon of each notice and of the tray.
 
 ## Privacy and security
 

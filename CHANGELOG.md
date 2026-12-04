@@ -23,7 +23,7 @@ Initial release.
 - Rules and named modes written in natural language (Portuguese, English, Spanish) that Claude turns into `/ping` commands; the binary applies them.
 - Sounds per type (system sounds or your own file) and an optional short voice (off by default).
 - Channels: native toast, Windows tray duck with counter and global hotkey (Ctrl+Alt+P), terminal OSC 9 (config option), phone push through ntfy (secret random topic, QR code, privacy defaults) and Slack/Teams/Discord webhook.
-- Customizable sender name (`/ping name <text>`, default "Claude Code") and custom icon (`/ping icon <file.png>`).
+- Sender name on notices is "Claude Code", so you know where a notice came from.
 - `/ping test` (one of each type) and `/ping doctor` (what is missing and why a notice did not show).
 - Languages: Portuguese, English and Spanish.
 - Windows, macOS (universal) and Linux (x86_64, aarch64) builds, CI on all three systems.

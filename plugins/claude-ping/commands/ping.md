@@ -27,7 +27,7 @@ Short forms (types: done=terminou, permission=permissao, waiting=esperando, erro
 - `mode add <name> --types error,permission[:silent] [--sound S] [--phone] --text "<phrase>"`, `mode <name>`, `mode off`, `mode list`, `mode rm <name>`
 - `remind 30m review the PR`, `reminders`, `reminders clear`
 - `phone` (setup + QR + test), `phone test|off|private on|details on|reset|server <url>|show`, `webhook <url>|test|off`
-- `sounds`, `name <text>`, `icon <file.png>`, `lang pt-br|en|es`, `test [type]`, `doctor`, `reset`
+- `sounds`, `lang pt-br|en|es`, `test [type]`, `doctor`, `reset`
 
 Examples:
 - "silencia tudo por 1 hora" / "modo reunião" -> `mute 1h`

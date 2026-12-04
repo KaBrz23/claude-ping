@@ -89,7 +89,6 @@ Cada aviso muestra proyecto, rama de git, duración y el inicio de la última re
 **Sonidos y voz**
 - Un sonido por tipo (del sistema o un archivo tuyo): `/ping done sound Glass`; `/ping sounds` reproduce cada sonido con su nombre.
 - Voz corta ("proyecto terminó"), **desactivada por defecto**: `/ping voice on`. Dice solo el proyecto y el tipo, nunca la respuesta.
-- `/ping icon <archivo.png>`: icono propio, solo en tu máquina.
 
 ## Canales
 
@@ -124,8 +123,6 @@ Cada aviso muestra proyecto, rama de git, duración y el inicio de la última re
 | `/ping tray ...` | bandeja y atajo |
 | `/ping voice on\|off`, `snippet on\|off`, `privacy on\|off` | voz, fragmento, modo privacidad |
 | `/ping sounds` | reproduce todos los sonidos |
-| `/ping name <texto>` | nombre del remitente |
-| `/ping icon <archivo.png>` | icono propio |
 | `/ping lang pt-br\|en\|es` | idioma |
 | `/ping test [tipo]` | un aviso de cada tipo |
 | `/ping doctor` | qué falta y por qué un aviso no apareció |
@@ -135,7 +132,7 @@ Tipos: `done`, `permission`, `waiting`, `error`, `subagent`, `task`, `denied`, `
 
 ## Nombre del remitente
 
-El remitente que se muestra en los avisos (el nombre de la app en Windows, macOS y Linux, y el prefijo del título en ntfy y en los webhooks) es **"Claude Code"** por defecto, para que sepas de dónde vino el aviso. Cámbialo con `/ping name <texto>`; `/ping name reset` vuelve al valor por defecto. El patito sigue siendo el icono de cada aviso y de la bandeja.
+El remitente que se muestra en los avisos (el nombre de la app en Windows, macOS y Linux, y el prefijo del título en ntfy y en los webhooks) es **"Claude Code"** por defecto, para que sepas de dónde vino el aviso. El patito sigue siendo el icono de cada aviso y de la bandeja.
 
 ## Privacidad y seguridad
 

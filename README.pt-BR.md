@@ -89,7 +89,6 @@ O `/ping` aceita uma forma curta ou uma frase em português, inglês ou espanhol
 **Sons e voz**
 - Um som por tipo (som do sistema ou arquivo seu): `/ping done sound Glass`; `/ping sounds` toca cada som com o nome.
 - Voz curta ("projeto terminou"), **desligada por padrão**: `/ping voice on`. Diz só o projeto e o tipo, nunca a resposta.
-- `/ping icon <arquivo.png>`: ícone próprio, só na sua máquina.
 
 ## Canais
 
@@ -124,8 +123,6 @@ O `/ping` aceita uma forma curta ou uma frase em português, inglês ou espanhol
 | `/ping tray ...` | bandeja e atalho |
 | `/ping voice on\|off`, `snippet on\|off`, `privacy on\|off` | voz, trecho, modo privacidade |
 | `/ping sounds` | toca todos os sons |
-| `/ping name <texto>` | nome do remetente |
-| `/ping icon <arquivo.png>` | ícone próprio |
 | `/ping lang pt-br\|en\|es` | idioma |
 | `/ping test [tipo]` | um aviso de cada tipo |
 | `/ping doctor` | o que falta e por que um aviso não apareceu |
@@ -135,7 +132,7 @@ Tipos: `done`, `permission`, `waiting`, `error`, `subagent`, `task`, `denied`, `
 
 ## Nome do remetente
 
-O remetente mostrado nos avisos (o nome do app no Windows, macOS e Linux, e o prefixo do título no ntfy e nos webhooks) é **"Claude Code"** por padrão, para você saber de onde o aviso veio. Mude com `/ping name <texto>`; `/ping name reset` volta ao padrão. O pato continua sendo o ícone de cada aviso e da bandeja.
+O remetente mostrado nos avisos (o nome do app no Windows, macOS e Linux, e o prefixo do título no ntfy e nos webhooks) é **"Claude Code"** por padrão, para você saber de onde o aviso veio. O pato continua sendo o ícone de cada aviso e da bandeja.
 
 ## Privacidade e segurança
 
