@@ -30,3 +30,23 @@ Os binários não ficam no git de desenvolvimento: o workflow de release os comp
 ## Cancelamento do aviso de permissão
 Espera curta (3 s) e cancela se o transcript cresceu ou outro hook limpou o pendente. Se hooks assíncronos
 gravarem no transcript e causarem falso cancelamento, aumentar/ajustar `delay` (`/ping delay permission 0` desliga a espera).
+
+## Detecção da janela de origem (Windows)
+Foto única dos processos (Toolhelp32) + EnumWindows, sobe pelos pais. Console clássico: `AttachConsole` no shell
+ancestral + `GetConsoleWindow` (no Windows Terminal a janela fantasma do ConPTY tem como dona a janela do terminal,
+então cada janela é exata). A corrente do mintty (Git Bash) quebra porque o mintty se desacopla; fallback por classe
+de janela `mintty` e, no `UserPromptSubmit`, pela janela em primeiro plano (o usuário acabou de apertar Enter nela).
+Resultado medido: VS Code, Windows Terminal (PowerShell e cmd), mintty/Git Bash, PowerShell e cmd em console clássico.
+
+## Aba exata
+Windows Terminal: melhor esforço por UI Automation (um `powershell.exe` só no clique, não no caminho do aviso, 3 s de
+limite). VS Code/Cursor: link `vscode://file/<pasta>` foca a janela do projeto. Outros: janela inteira.
+
+## Host (bandeja + agendador)
+Único processo de segundo plano (instância única por mutex; no Mac/Linux, arquivo de trava). Sobe sob demanda pelo hook
+quando há bandeja ligada (Windows), lembrete, aviso segurado ou escada pendente; sai sozinho (90 s sem nada a fazer;
+com bandeja, após `idleExitHours`). Estado = arquivos pequenos por sessão (`state/<sid>.json`), sem banco.
+
+## Não verificado
+macOS e Linux com tela real; clique nos botões do aviso do macOS (não existe botão lá); tray visual (ícone, menu,
+atalho) só confirmado por chamadas bem-sucedidas; Teams/Slack/Discord reais; ntfy real (só servidor local de teste).
