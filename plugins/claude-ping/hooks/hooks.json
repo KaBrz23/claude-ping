@@ -1,0 +1,137 @@
+{
+  "description": "Ping: one native binary handles every event (no forks, async).",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PermissionDenied": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Elicitation": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "case \"$OSTYPE\" in msys*|cygwin*|win32*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-windows.exe\" hook;; darwin*) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-darwin\" hook;; *) exec \"${CLAUDE_PLUGIN_ROOT}/bin/claude-ping-linux-${HOSTTYPE}\" hook;; esac",
+            "timeout": 30,
+            "async": true
+          }
+        ]
+      }
+    ]
+  }
+}

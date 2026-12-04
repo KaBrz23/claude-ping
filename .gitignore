@@ -1,0 +1,5 @@
+/dist/
+/plugins/claude-ping/bin/claude-ping-*
+*.test
+*.log
+/tmp/

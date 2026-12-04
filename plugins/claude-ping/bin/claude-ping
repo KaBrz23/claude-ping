@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Launcher used by /ping (the hooks call the binaries directly, with no extra process).
+d="${BASH_SOURCE[0]%/*}"
+case "$OSTYPE" in
+  msys*|cygwin*|win32*) exec "$d/claude-ping-windows.exe" "$@" ;;
+  darwin*) exec "$d/claude-ping-darwin" "$@" ;;
+  *) exec "$d/claude-ping-linux-${HOSTTYPE}" "$@" ;;
+esac

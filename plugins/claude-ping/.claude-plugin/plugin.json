@@ -1,0 +1,9 @@
+{
+  "name": "ping",
+  "version": "0.1.0",
+  "description": "Native notifications for Claude Code: done, permission, waiting, error. Reminders, rules, phone (ntfy), tray. Community project, not affiliated with Anthropic.",
+  "author": { "name": "KaBrz23" },
+  "license": "MIT",
+  "homepage": "https://github.com/KaBrz23/claude-ping",
+  "repository": "https://github.com/KaBrz23/claude-ping"
+}
