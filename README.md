@@ -30,10 +30,15 @@ One small native program (Go), about 100 ms per notice. No telemetry, no account
 
 You need Claude Code (terminal, VS Code, JetBrains or the desktop app).
 
-1. In Claude Code:
+1. Add the marketplace:
 
    ```
    /plugin marketplace add KaBrz23/claude-ping
+   ```
+
+   Then install the plugin:
+
+   ```
    /plugin install ping@claude-ping
    ```
 
