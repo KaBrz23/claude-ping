@@ -9,6 +9,8 @@ package sys
 
 import (
 	"errors"
+	"fmt"
+	"hash/fnv"
 	"runtime"
 	"sync"
 	"syscall"
@@ -18,7 +20,15 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-const AppID = "ClaudePing.Notify"
+// AppID é o AUMID dos avisos. Muda junto com o nome do remetente porque o Windows
+// guarda em cache o DisplayName de cada AUMID: trocar só o registro não muda o aviso.
+var AppID = appIDFor("Claude Code")
+
+func appIDFor(name string) string {
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(name))
+	return fmt.Sprintf("ClaudePing.Notify.%08x", h.Sum32())
+}
 
 var (
 	combase              = windows.NewLazySystemDLL("combase.dll")

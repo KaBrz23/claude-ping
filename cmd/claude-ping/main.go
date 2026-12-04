@@ -52,6 +52,8 @@ func main() {
 			app.HandleURI(args[1])
 		}
 	case "host":
+		cfg := core.LoadConfig()
+		sys.Register(app.IconPath(&cfg, "app"), cfg.AppName())
 		host.Run()
 	case "linux-wait": // Linux: fica vivo para receber o clique nos botões do aviso
 		sys.OnURI = app.HandleURI

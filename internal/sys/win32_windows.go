@@ -479,6 +479,7 @@ func regGet(k registry.Key, name string) string {
 // Register garante o AUMID (nome/ícone do aviso) e o protocolo claude-ping:.
 // Só escreve se mudou (caminho do plugin muda a cada versão).
 func Register(iconPath, name string) {
+	AppID = appIDFor(name)
 	k, _, err := registry.CreateKey(registry.CURRENT_USER, `Software\Classes\AppUserModelId\`+AppID, registry.SET_VALUE|registry.QUERY_VALUE)
 	if err == nil {
 		if regGet(k, "IconUri") != iconPath || regGet(k, "DisplayName") != name {
