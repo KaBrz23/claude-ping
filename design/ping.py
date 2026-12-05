@@ -214,7 +214,7 @@ PANEL = (32, 35, 47)
 hero = Image.new("RGB", (1200, 400), BG)
 d = ImageDraw.Draw(hero)
 ctext(d, 600, 36, "claude-ping", font(68), (245, 245, 250))
-ctext(d, 600, 124, "Desktop notifications for Claude Code, delivered by a rubber duck.", font(24, False), (160, 166, 185))
+ctext(d, 600, 124, "Customizable notifications for Claude Code. Set them up in plain words.", font(24, False), (160, 166, 185))
 row = ["stop", "permission", "idle", "error", "subagent", "task"]
 step, k = 192, 6
 x0 = 600 - (len(row) * step) // 2 + (step - GW * k) // 2

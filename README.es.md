@@ -2,15 +2,25 @@
   <img src="docs/img/hero.png" alt="Ping, el patito de goma" width="720">
 </p>
 
-# Ping: avisos para Claude Code
+# Ping: avisos personalizables para Claude Code
 
 [English](README.md) | [Português (BR)](README.pt-BR.md) | **Español**
 
 > Proyecto de la comunidad, sin relación con Anthropic. "Claude" y "Claude Code" son marcas de Anthropic.
 
+**Ping te avisa cuando Claude Code te necesita, y se calla cuando no.** Personalízalo con tus palabras: `/ping si el deploy falla, mándamelo al celular`.
+
 <p align="center">
-  <img src="docs/img/ping-anim.gif" alt="Ping, el patito, en la bandeja" width="360">
+  <img src="docs/img/demo.gif" alt="Ping en acción: aviso cuando Claude pide permiso, un clic vuelve a la sesión, silencio cuando ya estás mirando, celular cuando estás lejos, reglas en lenguaje natural, patito en la bandeja" width="720">
 </p>
+
+**Por qué Ping**
+
+- **Personalízalo con tus palabras.** Reglas, modos y horario de silencio a partir de una frase. Sin archivos de configuración.
+- **Callado cuando debe.** Nada cuando ya estás mirando, en respuestas cortas, en No molestar o en presentaciones. Permiso y error siempre avisan.
+- **Un clic te lleva a la sesión correcta.** VS Code, Windows Terminal, JetBrains, Git Bash, PowerShell.
+- **Insiste cuando estás lejos.** Otra vez en pantalla, luego en el celular (ntfy, configurado con un código QR) o en Slack, Teams o Discord.
+- **Pequeño y privado.** Un solo programa, sin dependencias, sin cuenta, sin telemetría. En Windows, un patito en la bandeja muestra lo que está esperando.
 
 ## Qué es
 

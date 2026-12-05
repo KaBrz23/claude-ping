@@ -2,15 +2,25 @@
   <img src="docs/img/hero.png" alt="Ping the rubber duck" width="720">
 </p>
 
-# Ping: notifications for Claude Code
+# Ping: customizable notifications for Claude Code
 
 **English** | [Português (BR)](README.pt-BR.md) | [Español](README.es.md)
 
 > Community project, not affiliated with Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic.
 
+**Ping tells you when Claude Code needs you, and stays quiet when it doesn't.** Customize it in plain words: `/ping if the deploy fails, send it to my phone`.
+
 <p align="center">
-  <img src="docs/img/ping-anim.gif" alt="Ping the duck in the tray" width="360">
+  <img src="docs/img/demo.gif" alt="Ping in action: a notice when Claude needs permission, one click back to the session, quiet when you are already looking, phone when you are away, rules in plain words, tray duck" width="720">
 </p>
+
+**Why Ping**
+
+- **Customize it in plain words.** Rules, modes and quiet hours from one sentence. No config files.
+- **Quiet when it should be.** Nothing when you are already looking, for short answers, in Do Not Disturb or presentations. Permission and errors always get through.
+- **One click to the exact session.** VS Code, Windows Terminal, JetBrains, Git Bash, PowerShell.
+- **Insists when you are away.** Again on screen, then on your phone (ntfy, set up with a QR code) or in Slack, Teams or Discord.
+- **Small and private.** One program, no dependencies, no account, no telemetry. On Windows, a tray duck shows what is waiting.
 
 ## What it is
 
