@@ -8,8 +8,9 @@ package sys
 // Limites conhecidos:
 //   - Wayland: não há API portátil para focar/descobrir a janela; Origin/IsFocused/Focus fazem o que dá
 //     (XWayland com WINDOWID, ou `code -r` para editores) e o resto devolve "desconhecido".
-//   - Apresentação (tela cheia/compartilhamento) não é detectada. Não Perturbe: GNOME (show-banners) e KDE
-//     (propriedade Inhibited); outros ambientes devolvem false.
+//   - Apresentação: inibidor de ociosidade ativo (GNOME IsInhibited(8), PowerManagement.Inhibit.HasInhibit
+//     no KDE/Xfce) ou, no X11, janela ativa em tela cheia (xprop; o terminal do próprio Claude Code não
+//     conta). Não Perturbe: GNOME (show-banners) e KDE (propriedade Inhibited); outros devolvem false.
 //   - Cliques nas ações do aviso precisam de um processo vivo: Notify inicia `claude-ping linux-wait`
 //     (por até 10 min) só quando o servidor anuncia a capacidade "actions".
 
@@ -443,7 +444,8 @@ func desktopIs(name string) bool {
 	return strings.Contains(strings.ToLower(os.Getenv("XDG_CURRENT_DESKTOP")), name)
 }
 
-// UserState: apresentação não é detectada; Não Perturbe no GNOME (banners desligados) e no KDE (Inhibited).
+// UserState: apresentação (inibidor de ociosidade ou tela cheia, ver presentation_linux.go); Não Perturbe
+// no GNOME (banners desligados) e no KDE (Inhibited).
 func UserState() (presentation, quiet bool) {
 	switch {
 	case desktopIs("gnome") && have("gsettings"):
@@ -460,7 +462,7 @@ func UserState() (presentation, quiet bool) {
 			}
 		}
 	}
-	return false, quiet
+	return detectPresentation(), quiet
 }
 
 // Voices lista as vozes do espeak-ng (as de spd-say e piper são escolhidas pelo idioma/ambiente).

@@ -449,13 +449,7 @@ func (t *winTray) showMenu(full bool) {
 		sid := items[id-idItem].Session.SID
 		go app.FocusSession(sid)
 	case id == idMute:
-		c := core.LoadConfig()
-		if c.MutedAt(time.Now()) {
-			c.MuteUntil = ""
-		} else {
-			c.MuteUntil = core.FmtTime(time.Now().Add(time.Hour))
-		}
-		_ = c.Save()
+		toggleMute()
 	case id == idQuit:
 		pPostMessage.Call(t.hwnd, wmQuitTray, 0, 0)
 	}

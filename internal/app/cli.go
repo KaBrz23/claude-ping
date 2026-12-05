@@ -810,9 +810,22 @@ func (c *CLI) tray(args []string) {
 			return
 		}
 	}
-	c.say("Pato na bandeja: %s · atalho: %s", "Tray duck: %s · hotkey: %s", "Patito en la bandeja: %s · atajo: %s", onOff(c.Lang, c.Cfg.Tray.Enabled, false), c.Cfg.Tray.Hotkey)
-	if sys.GOOS != "windows" {
-		c.say("(A bandeja e o atalho só existem no Windows.)", "(The tray and the hotkey are Windows only.)", "(La bandeja y el atajo solo existen en Windows.)")
+	switch sys.GOOS {
+	case "windows":
+		c.say("Pato na bandeja: %s · atalho: %s", "Tray duck: %s · hotkey: %s", "Patito en la bandeja: %s · atajo: %s", onOff(c.Lang, c.Cfg.Tray.Enabled, false), c.Cfg.Tray.Hotkey)
+	case "linux":
+		c.say("Pato na bandeja: %s", "Tray duck: %s", "Patito en la bandeja: %s", onOff(c.Lang, c.Cfg.Tray.Enabled, false))
+		if c.Cfg.Tray.Enabled && !sys.TrayAvailable() {
+			c.say("(Este desktop não tem suporte à bandeja (StatusNotifier): o pato não aparece, mas lembretes e insistência continuam. No GNOME, instale a extensão AppIndicator.)",
+				"(This desktop has no tray support (StatusNotifier): the duck won't show, but reminders and escalation keep working. On GNOME, install the AppIndicator extension.)",
+				"(Este escritorio no tiene soporte de bandeja (StatusNotifier): el patito no aparece, pero recordatorios e insistencia siguen. En GNOME, instala la extensión AppIndicator.)")
+		}
+		if len(args) > 0 && (norm(args[0]) == "hotkey" || norm(args[0]) == "atalho") {
+			c.say("(No Linux não há atalho global; o clique esquerdo no pato abre a sessão que espera há mais tempo.)", "(There is no global hotkey on Linux; a left click on the duck opens the session that waited longest.)", "(En Linux no hay atajo global; el clic izquierdo en el patito abre la sesión que espera hace más tiempo.)")
+		}
+	default:
+		c.say("Pato na bandeja: %s · atalho: %s", "Tray duck: %s · hotkey: %s", "Patito en la bandeja: %s · atajo: %s", onOff(c.Lang, c.Cfg.Tray.Enabled, false), c.Cfg.Tray.Hotkey)
+		c.say("(A bandeja e o atalho só existem no Windows e no Linux.)", "(The tray and the hotkey only exist on Windows and Linux.)", "(La bandeja y el atajo solo existen en Windows y Linux.)")
 	}
 }
 

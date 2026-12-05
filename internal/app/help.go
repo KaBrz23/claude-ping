@@ -71,7 +71,7 @@ LOOK AND SOUND
                             private = no content, and phone/webhook get no project name
 /ping voice on|off          short voice ("project done"), off by default
 /ping voice list | voice test | voice auto | voice <name>   see, hear and choose the voice (local voices only)
-/ping tray on|off           Windows: duck in the tray with the number of notices waiting; click to open the session
+/ping tray on|off           Windows/Linux: duck in the tray with the number of notices waiting; click to open the session
 /ping tray hotkey <keys>    Windows: hotkey to the session that waited longest (default Ctrl+Alt+P)
 /ping lang pt-br|en|es|auto language
 /ping reset                 back to defaults (phone, webhook and rules too)`
@@ -144,7 +144,7 @@ VISUAL E SOM
                             private = sem conteúdo, e celular/webhook não recebem o nome do projeto
 /ping voice on|off          voz curta ("projeto terminou"), desligada por padrão
 /ping voice list | voice test | voice auto | voice <nome>   ver, ouvir e escolher a voz (só vozes locais)
-/ping tray on|off           Windows: pato na bandeja com o número de avisos esperando; clique para abrir a sessão
+/ping tray on|off           Windows/Linux: pato na bandeja com o número de avisos esperando; clique para abrir a sessão
 /ping tray hotkey <teclas>  Windows: atalho para a sessão que espera há mais tempo (padrão Ctrl+Alt+P)
 /ping lang pt-br|en|es|auto idioma
 /ping reset                 volta ao padrão (celular, webhook e regras também)`
@@ -217,7 +217,7 @@ ASPECTO Y SONIDO
                             private = sin contenido, y celular/webhook no reciben el nombre del proyecto
 /ping voice on|off          voz corta ("proyecto terminó"), apagada por defecto
 /ping voice list | voice test | voice auto | voice <nombre>   ver, oír y elegir la voz (solo voces locales)
-/ping tray on|off           Windows: patito en la bandeja con el número de avisos pendientes; clic para abrir la sesión
+/ping tray on|off           Windows/Linux: patito en la bandeja con el número de avisos pendientes; clic para abrir la sesión
 /ping tray hotkey <teclas>  Windows: atajo a la sesión que espera hace más tiempo (por defecto Ctrl+Alt+P)
 /ping lang pt-br|en|es|auto idioma
 /ping reset                 vuelve a los valores por defecto (celular, webhook y reglas también)`

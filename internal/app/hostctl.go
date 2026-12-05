@@ -2,7 +2,6 @@ package app
 
 import (
 	"os"
-	"runtime"
 	"time"
 
 	"github.com/KaBrz23/claude-ping/internal/core"
@@ -23,7 +22,7 @@ func HostRunning() bool {
 
 // needsHost: algo precisa de um processo vivo (bandeja, lembretes, escada, avisos segurados).
 func needsHost(cfg *core.Config) bool {
-	if runtime.GOOS == "windows" && cfg.Tray.Enabled {
+	if cfg.Tray.Enabled && sys.TrayAvailable() { // Windows: sempre; Linux: só com StatusNotifierWatcher
 		return true
 	}
 	g := core.ReadGlobal()
@@ -44,7 +43,7 @@ func needsHost(cfg *core.Config) bool {
 
 // EnsureHost inicia o host em segundo plano se for preciso e ainda não existir.
 func EnsureHost(cfg *core.Config) {
-	if os.Getenv("CLAUDE_PING_NOHOST") == "1" || !needsHost(cfg) || HostRunning() {
+	if os.Getenv("CLAUDE_PING_NOHOST") == "1" || HostRunning() || !needsHost(cfg) {
 		return
 	}
 	_ = sys.StartDetached("host")

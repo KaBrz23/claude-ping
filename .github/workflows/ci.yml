@@ -41,7 +41,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq dbus
-          dbus-run-session -- go test -count=1 -run 'DBus' -v ./internal/sys/
+          dbus-run-session -- go test -count=1 -run 'DBus' -v ./internal/sys/ ./internal/sni/ ./internal/host/
 
       - name: build
         run: |
@@ -78,3 +78,23 @@ jobs:
             [ "$GOOS" = "windows" ] && out="$out.exe"
             CGO_ENABLED=0 go build -trimpath -o "$out" ./cmd/claude-ping
           done
+
+  linux-gui:
+    name: linux-gui (Xvfb + dunst + tray)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      # Sessão gráfica de verdade no Docker (Xvfb, D-Bus, dunst, openbox, xfce4-panel): aviso no dunst,
+      # detecção de apresentação (tela cheia e inibidor) e a bandeja StatusNotifier. Ver scripts/linux-gui/.
+      - name: GUI harness
+        run: bash scripts/linux-gui/run.sh "$RUNNER_TEMP/linux-gui-out"
+
+      - name: upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-gui-screenshots
+          path: ${{ runner.temp }}/linux-gui-out
+          if-no-files-found: warn

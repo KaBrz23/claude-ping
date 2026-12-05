@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/KaBrz23/claude-ping/internal/app"
-	"github.com/KaBrz23/claude-ping/internal/core"
 )
 
 // modificadores do RegisterHotKey
@@ -67,40 +66,12 @@ func parseHotkey(s string) (mods, vk uint32, ok bool) {
 	return mods | modNoRepeat, vk, true
 }
 
-// waitLabel é o texto do item de menu: projeto · tipo · há quanto tempo espera.
+// waitLabel é o texto do item de menu (no menu do Windows o '&' vira atalho, então é dobrado).
 func waitLabel(lang string, it app.WaitItem, now time.Time) string {
-	proj := it.Session.Project
-	if proj == "" {
-		proj = "?"
-	}
-	secs := int(now.Unix() - it.Pending.Since)
-	if secs < 0 {
-		secs = 0
-	}
-	l := proj + " · " + core.T(lang, "t."+it.Pending.Type) + " · " + core.FmtDur(secs)
-	return menuText(l, 80)
+	return menuText(waitText(lang, it, now), 80)
 }
 
 // menuText limita o tamanho e protege o '&' (que no menu do Windows vira atalho).
 func menuText(s string, max int) string {
-	r := []rune(s)
-	if len(r) > max {
-		s = string(r[:max-1]) + "…"
-	}
-	return strings.ReplaceAll(s, "&", "&&")
-}
-
-// tipText é a dica do ícone (o Windows corta em 127 caracteres).
-func tipText(lang string, n int) string {
-	var t string
-	if n > 0 {
-		t = core.T(lang, "tray.tip", n)
-	} else {
-		t = core.T(lang, "tray.none")
-	}
-	r := []rune(t)
-	if len(r) > 120 {
-		t = string(r[:120])
-	}
-	return t
+	return strings.ReplaceAll(truncateRunes(s, max), "&", "&&")
 }

@@ -11,7 +11,7 @@ import (
 	"github.com/KaBrz23/claude-ping/internal/sys"
 )
 
-// Tray é a bandeja do sistema (só no Windows por enquanto).
+// Tray é a bandeja do sistema (Windows: ícone nativo; Linux: StatusNotifierItem).
 type Tray interface {
 	SetCount(n int)
 	Done() <-chan struct{}
