@@ -13,13 +13,14 @@ const SHORT = new Set([
   'on', 'off', 'liga', 'ligar', 'desliga', 'desligar', 'status', 'estado', 'mute', 'silencia', 'unmute',
   'once', 'only', 'all', 'test', 'testar', 'teste', 'doctor', 'sounds', 'sons', 'help', 'ajuda', 'rules',
   'regras', 'reminders', 'lembretes', 'quiet', 'mode', 'modo', 'short', 'focus', 'dnd', 'presentation',
-  'privacy', 'snippet', 'voice', 'lang', 'phone', 'webhook', 'tray', 'reset', 'remind', 'rule', 'snooze',
+  'detail', 'voice', 'lang', 'phone', 'webhook', 'tray', 'reset', 'remind', 'rule', 'snooze',
   'escalation', 'away', 'stop', 'done', 'terminou', 'permission', 'permissao', 'waiting', 'esperando',
   'error', 'erro', 'subagent', 'subagente', 'task', 'tarefa', 'denied', 'negada', 'connector', 'conector',
   'compact', 'compactando', 'burst', 'rajada', 'delay', 'atraso', 'project', 'projeto', 'escada', 'adiar',
-  'foco', 'naoperturbe', 'apresentacao', 'privacidade', 'trecho', 'voz', 'idioma', 'bandeja', 'celular',
+  'foco', 'naoperturbe', 'apresentacao', 'voz', 'idioma', 'bandeja', 'celular',
   'lembra', 'lembrar', 'regra', 'horario', 'diagnostico', 'ausencia', 'curto',
   'silenciar', 'desmutar', 'language', 'lembrete', 'recordar', 'recuerda', 'regla', 'reglas', 'movil', 'ayuda',
+  'permissão', 'terminó', 'permiso', 'tarea', 'denegado', 'detalhe', 'detalle',
 ])
 // Comandos curtos que aceitam texto livre ou várias opções depois do verbo.
 const LONG_FORMS = new Set(['remind', 'rule', 'quiet', 'mode', 'modo', 'webhook', 'phone', 'lang', 'test', 'testar', 'teste'])
@@ -35,7 +36,62 @@ function isShortForm(parts: string[]): boolean {
 }
 
 const NEXT_MODE: Record<string, string> = { on: 'silent', silent: 'off', off: 'on' }
-const MODE_LABEL: Record<string, string> = { on: 'com som', silent: 'sem som', off: 'desligado' }
+const NEXT_DETAIL: Record<string, string> = { full: 'short', short: 'private', private: 'full' }
+
+// Textos do painel e das respostas do mod: pt-br, en, es (mesma terminologia do CLI e dos READMEs).
+// O idioma vem do `lang` do status --json (core.ResolveLang); desconhecido = inglês, como no CLI.
+type Lang = 'pt-br' | 'en' | 'es'
+const STR = {
+  'pt-br': {
+    notRun: 'O Ping não rodou', noAnswer: 'o Ping não respondeu', reading: 'Lendo o estado do Ping...', refresh: 'Atualizar',
+    state: 'Estado', stateOff: 'desligado', stateOn: 'ligado', mutedUntil: 'silenciado até', mode: 'modo',
+    turnOff: 'Desligar', turnOn: 'Ligar', unmute: 'Voltar o som', mute30: 'Silenciar 30 min', mute60: 'Silenciar 1 h', test: 'Testar',
+    types: 'Tipos de aviso (clique para trocar: com som, sem som, desligado)',
+    on: 'com som', silent: 'sem som', off: 'desligado',
+    phone: 'Celular', voice: 'voz', rules: 'regras', phoneOn: 'ligado', phoneOff: 'desligado', voiceOn: 'ligada', voiceOff: 'desligada',
+    detail: 'Detalhe', detailFull: 'completo', detailShort: 'curto', detailPrivate: 'privado',
+    close: 'Fechar',
+    description: 'Ping: avisos do Claude Code. Sozinho abre o painel; aceita um comando (veja /ping help) ou uma frase.',
+    cantUnderstand: (reason: string) => `Ping: não consegui entender agora (${reason}). Tente de novo ou veja /ping help.`,
+    badSentence: 'Ping: não entendi a frase. Tente de outro jeito ou use /ping help.',
+    nothing: 'não achei nada para mudar. Veja /ping help.',
+  },
+  en: {
+    notRun: 'Ping did not run', noAnswer: 'Ping did not answer', reading: 'Reading Ping status...', refresh: 'Refresh',
+    state: 'State', stateOff: 'off', stateOn: 'on', mutedUntil: 'muted until', mode: 'mode',
+    turnOff: 'Turn off', turnOn: 'Turn on', unmute: 'Unmute', mute30: 'Mute 30 min', mute60: 'Mute 1 h', test: 'Test',
+    types: 'Notice types (click to switch: with sound, no sound, off)',
+    on: 'with sound', silent: 'no sound', off: 'off',
+    phone: 'Phone', voice: 'voice', rules: 'rules', phoneOn: 'on', phoneOff: 'off', voiceOn: 'on', voiceOff: 'off',
+    detail: 'Detail', detailFull: 'full', detailShort: 'short', detailPrivate: 'private',
+    close: 'Close',
+    description: 'Ping: Claude Code notifications. Alone it opens the panel; accepts a command (see /ping help) or a sentence.',
+    cantUnderstand: (reason: string) => `Ping: could not understand right now (${reason}). Try again or use /ping help.`,
+    badSentence: 'Ping: I did not understand that sentence. Try another way or use /ping help.',
+    nothing: 'found nothing to change. See /ping help.',
+  },
+  es: {
+    notRun: 'Ping no se ejecutó', noAnswer: 'Ping no respondió', reading: 'Leyendo el estado de Ping...', refresh: 'Actualizar',
+    state: 'Estado', stateOff: 'apagado', stateOn: 'activado', mutedUntil: 'silenciado hasta', mode: 'modo',
+    turnOff: 'Apagar', turnOn: 'Activar', unmute: 'Volver a sonar', mute30: 'Silenciar 30 min', mute60: 'Silenciar 1 h', test: 'Probar',
+    types: 'Tipos de aviso (clic para cambiar: con sonido, sin sonido, apagado)',
+    on: 'con sonido', silent: 'sin sonido', off: 'apagado',
+    phone: 'Celular', voice: 'voz', rules: 'reglas', phoneOn: 'activado', phoneOff: 'apagado', voiceOn: 'activada', voiceOff: 'apagada',
+    detail: 'Detalle', detailFull: 'completo', detailShort: 'corto', detailPrivate: 'privado',
+    close: 'Cerrar',
+    description: 'Ping: avisos de Claude Code. Solo abre el panel; acepta un comando (ver /ping help) o una frase.',
+    cantUnderstand: (reason: string) => `Ping: no pude entender ahora (${reason}). Inténtalo de nuevo o usa /ping help.`,
+    badSentence: 'Ping: no entendí la frase. Prueba de otro modo o usa /ping help.',
+    nothing: 'no encontré nada que cambiar. Mira /ping help.',
+  },
+} as const
+
+function normLang(l?: string): Lang {
+  const x = (l ?? '').toLowerCase()
+  return x.startsWith('pt') ? 'pt-br' : x.startsWith('es') ? 'es' : 'en'
+}
+let curLang: Lang | undefined
+const tx = (l?: Lang) => STR[l ?? curLang ?? 'en']
 
 function splitArgs(s: string): string[] {
   const out: string[] = []
@@ -75,7 +131,7 @@ async function ping($: any, args: string[]): Promise<{ ok: boolean; text: string
       bin = other
       return { ok: r.exitCode === 0, text: (r.stdout || r.stderr || '').trimEnd() }
     } catch {
-      return { ok: false, text: `Ping não rodou: ${String(err)}` }
+      return { ok: false, text: `${tx().notRun}: ${String(err)}` }
     }
   }
 }
@@ -84,11 +140,22 @@ async function refresh($: any, note?: string) {
   const r = await ping($, ['status', '--json'])
   let fresh: PingView
   try {
-    fresh = { status: JSON.parse(r.text) as PingStatus, note }
+    const status = JSON.parse(r.text) as PingStatus
+    curLang = normLang(status.lang)
+    fresh = { status, note }
   } catch {
-    fresh = { error: r.text || 'sem resposta do ping', note }
+    fresh = { error: r.text || tx().noAnswer, note }
   }
   await update($, view, () => fresh)
+}
+
+// Idioma do Ping (config > ambiente > sistema), via status --json.
+async function langOf($: any): Promise<string | undefined> {
+  try {
+    return (JSON.parse((await ping($, ['status', '--json'])).text) as PingStatus).lang
+  } catch {
+    return undefined
+  }
 }
 
 async function act($: any, args: string[]) {
@@ -103,18 +170,18 @@ Each command is the argv list of one CLI run. For rule/quiet/mode add, put the u
 Ambiguous (which project? how long? which channel?): no commands, one short question in "ask", in the user's language.
 Out of scope (summaries, history, answering permission prompts): no commands, say so briefly in "ask".
 
-Short forms (types: done=terminou, permission=permissao, waiting=esperando, error=erro, subagent, task, denied, connector, compact):
-- 'on' / 'off', 'mute 30m', 'unmute', 'once', 'only here', 'only <type>', 'all'
+Short forms (types: done=terminou, permission=permissão, waiting=esperando, error=erro, subagent, task, denied, connector, compact):
+- 'on' / 'off', 'mute <time>', 'unmute', 'once', 'only here', 'only <type>', 'all'
 - 'mute project <name> [time]', 'off project <name>', 'on project <name>', 'mute this'
 - '<type> on|silent|off', '<type> sound <Name|file|default|none>'
-- 'short <secs|off>', 'focus on|off', 'dnd on|off', 'presentation on|off', 'burst on|off', 'privacy on|off', 'snippet on|off', 'voice on|off|list|test|auto|<name>'
-- 'delay permission|waiting <secs>', 'away <secs>', 'snooze 15m', 'escalation on|off', 'escalation steps 0,5,15', 'tray on|off', 'tray hotkey Ctrl+Alt+P', 'status'
-- 'quiet add --days daily|weekdays|weekend|mon,tue --from 12:00 --to 13:00 [--only error,permission] [--off] --text "<original phrase>"', 'quiet list', 'quiet rm <n>'
-- 'rule add [--type T] [--project P] [--contains WORD] [--min 5m] [--branch B] [--phone] [--webhook] [--voice] [--sound S] [--urgent] [--mute] [--silent] [--force] --text "<original phrase>"', 'rules', 'rule rm <id or phrase>'
+- 'short <secs|off>', 'focus on|off', 'dnd on|off', 'presentation on|off', 'burst on|off', 'detail full|short|private', 'voice on|off|list|test|auto|<name>'
+- 'delay permission|waiting <secs>', 'away <secs|time>', 'snooze <time>', 'escalation on|off', 'escalation steps 0,5,15', 'tray on|off', 'tray hotkey Ctrl+Alt+P'
+- 'quiet add --days daily|weekdays|weekend|mon,tue --from 12:00 --to 13:00 [--only error,permission] [--off] --text "<original phrase>"', 'quiet list', 'quiet rm <n>', 'quiet clear'
+- 'rule add [--type T] [--project P] [--contains WORD] [--min 5m] [--branch B] [--phone] [--webhook] [--voice] [--sound S] [--urgent] [--mute] [--silent] [--force] --text "<original phrase>"', 'rules', 'rule rm <id or phrase>', 'rule on|off <id>'
 - 'mode add <name> --types error,permission[:silent] [--sound S] [--phone] --text "<phrase>"', 'mode <name>', 'mode off', 'mode list', 'mode rm <name>'
 - 'remind 30m review the PR', 'reminders', 'reminders clear'
-- 'phone' (setup + QR + test), 'phone test|off|private on|details on|reset|server <url>|show', 'webhook <url>|test|off|details on'
-- 'sounds', 'lang pt-br|en|es', 'test [type]', 'doctor', 'reset'
+- 'phone' (setup: QR code image for the ntfy app + test push), 'phone test|off|private on|details on|reset|server <url>|show [--text]', 'webhook <url>|test|off|details on'
+- 'sounds', 'lang pt-br|en|es|auto', 'test [type]', 'doctor', 'reset'
 
 Examples:
 - "silencia tudo por 1 hora" / "modo reunião" -> 'mute 1h'
@@ -139,19 +206,21 @@ const PLAN_SCHEMA = {
 }
 
 async function sentence($: any, text: string): Promise<string> {
+  if (!curLang) await refresh($)
+  const t = tx()
   const r = await $.model.complete({ model: 'sonnet', system: RULES, prompt: text, schema: PLAN_SCHEMA, maxTokens: 1024 })
-  if (!r.isAnswered) return `Ping: não consegui entender agora (${r.reason}). Tente de novo ou use /ping help.`
+  if (!r.isAnswered) return t.cantUnderstand(String(r.reason))
   let plan: { commands?: unknown; ask?: unknown }
   try {
     plan = JSON.parse(String(r.text).replace(/^```(?:json)?\s*|\s*```$/g, ''))
   } catch {
-    return 'Ping: não entendi a frase. Tente de outro jeito ou use /ping help.'
+    return t.badSentence
   }
   const cmds = (Array.isArray(plan.commands) ? plan.commands : [])
     .filter((c): c is unknown[] => Array.isArray(c) && c.length > 0 && SHORT.has(String(c[0]).toLowerCase()))
     .map(c => c.map(String))
   const ask = typeof plan.ask === 'string' ? plan.ask : ''
-  if (cmds.length === 0) return `Ping: ${ask || 'não achei nada para mudar. Veja /ping help.'}`
+  if (cmds.length === 0) return `Ping: ${ask || t.nothing}`
   const out: string[] = []
   for (const c of cmds) out.push(`> ping ${c.join(' ')}\n${(await ping($, c)).text}`)
   if (cmds.some(c => ['rule', 'quiet', 'mode'].includes((c[0] ?? '').toLowerCase()))) out.push((await ping($, ['rules'])).text)
@@ -177,10 +246,7 @@ async function answer($: any, args: string) {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({
-      name: 'ping',
-      description: 'Ping: avisos do Claude Code. Sem nada abre o painel; aceita formas curtas ou uma frase.',
-    })
+    await $.command.register({ name: 'ping', description: tx(curLang ?? normLang(await langOf($))).description })
     return next(e)
   })
 
@@ -205,56 +271,63 @@ export const register: Register = on => {
     const { Box, Text, Button } = $.ui.resolve(e)
     const v = await read($, view)
     const s = v.status
+    const t = tx(s ? normLang(s.lang) : undefined)
     if (!s) {
       return (
         <Box flexDirection="column">
-          <Text dimColor>{v.error ?? 'Lendo o estado do ping...'}</Text>
-          <Button key="reload" onPress={() => refresh($)}>Atualizar</Button>
+          <Text dimColor>{v.error ?? t.reading}</Text>
+          <Button key="reload" onPress={() => refresh($)}>{t.refresh}</Button>
         </Box>
       )
     }
-    const state = !s.enabled ? 'desligado' : s.mute_until ? `silenciado até ${s.mute_until}` : 'ligado'
+    const state = !s.enabled ? t.stateOff : s.mute_until ? `${t.mutedUntil} ${s.mute_until}` : t.stateOn
+    const modeLabel: Record<string, string> = { on: t.on, silent: t.silent, off: t.off }
+    const detail = s.detail === 'short' || s.detail === 'private' ? s.detail : 'full'
+    const detailLabel: Record<string, string> = { full: t.detailFull, short: t.detailShort, private: t.detailPrivate }
     return (
       <Box flexDirection="column" gap={1}>
         <Box flexDirection="column">
           <Text bold>Ping {s.version}</Text>
           <Text>
-            Estado: <Text bold color={s.enabled && !s.mute_until ? 'green' : 'yellow'}>{state}</Text>
-            {s.mode ? <Text dimColor> · modo {s.mode}</Text> : null}
+            {t.state}: <Text bold color={s.enabled && !s.mute_until ? 'green' : 'yellow'}>{state}</Text>
+            {s.mode ? <Text dimColor> · {t.mode} {s.mode}</Text> : null}
           </Text>
         </Box>
         <Box flexDirection="row" gap={1} flexWrap="wrap">
           {s.enabled ? (
-            <Button key="off" onPress={() => act($, ['off'])}>Desligar</Button>
+            <Button key="off" onPress={() => act($, ['off'])}>{t.turnOff}</Button>
           ) : (
-            <Button key="on" variant="primary" onPress={() => act($, ['on'])}>Ligar</Button>
+            <Button key="on" variant="primary" onPress={() => act($, ['on'])}>{t.turnOn}</Button>
           )}
           {s.mute_until ? (
-            <Button key="unmute" onPress={() => act($, ['unmute'])}>Tirar silêncio</Button>
+            <Button key="unmute" onPress={() => act($, ['unmute'])}>{t.unmute}</Button>
           ) : null}
-          {s.mute_until ? null : <Button key="m30" onPress={() => act($, ['mute', '30m'])}>Silenciar 30 min</Button>}
-          {s.mute_until ? null : <Button key="m60" onPress={() => act($, ['mute', '1h'])}>Silenciar 1 h</Button>}
-          <Button key="test" onPress={() => act($, ['test', 'terminou'])}>Testar</Button>
+          {s.mute_until ? null : <Button key="m30" onPress={() => act($, ['mute', '30m'])}>{t.mute30}</Button>}
+          {s.mute_until ? null : <Button key="m60" onPress={() => act($, ['mute', '1h'])}>{t.mute60}</Button>}
+          <Button key="test" onPress={() => act($, ['test', 'stop'])}>{t.test}</Button>
         </Box>
         <Box flexDirection="column">
-          <Text dimColor>Avisos (clique para trocar: com som, sem som, desligado)</Text>
-          {s.types.map(t => (
-            <Button key={`t-${t.type}`} onPress={() => act($, [t.label, NEXT_MODE[t.mode] ?? 'on'])}>
-              {t.label.padEnd(13)}{' '}
+          <Text dimColor>{t.types}</Text>
+          {s.types.map(ty => (
+            <Button key={`t-${ty.type}`} onPress={() => act($, [ty.type, NEXT_MODE[ty.mode] ?? 'on'])}>
+              {ty.label.padEnd(13)}{' '}
               <Text
-                color={t.mode === 'on' ? 'green' : t.mode === 'silent' ? 'yellow' : undefined}
-                dimColor={t.mode === 'off'}
+                color={ty.mode === 'on' ? 'green' : ty.mode === 'silent' ? 'yellow' : undefined}
+                dimColor={ty.mode === 'off'}
               >
-                {MODE_LABEL[t.mode] ?? t.mode}
+                {modeLabel[ty.mode] ?? ty.mode}
               </Text>
             </Button>
           ))}
         </Box>
+        <Button key="detail" onPress={() => act($, ['detail', NEXT_DETAIL[detail]])}>
+          {t.detail}: <Text bold>{detailLabel[detail]}</Text>
+        </Button>
         <Text dimColor>
-          Celular: {s.phone ? 'ligado' : 'desligado'} · voz: {s.voice ? 'ligada' : 'desligada'} · regras: {s.rules}
+          {t.phone}: {s.phone ? t.phoneOn : t.phoneOff} · {t.voice}: {s.voice ? t.voiceOn : t.voiceOff} · {t.rules}: {s.rules}
         </Text>
         {v.note ? <Text dimColor>{v.note}</Text> : null}
-        <Button key="close" role="dismiss" onPress={() => $.ui.close({ id: PANE })}>Fechar</Button>
+        <Button key="close" role="dismiss" onPress={() => $.ui.close({ id: PANE })}>{t.close}</Button>
       </Box>
     )
   })

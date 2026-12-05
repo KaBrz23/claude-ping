@@ -171,58 +171,59 @@ func (c *CLI) Run(args []string) int {
 	case "all", "todos", "tudo":
 		c.Cfg.Only = core.Only{}
 		c.save()
-		c.say("Todos os avisos valem de novo.", "All notifications count again.", "Todos los avisos valen de nuevo.")
+		c.say("Todos os tipos e projetos voltam a avisar.", "Every type and project notifies again.", "Todos los tipos y proyectos vuelven a avisar.")
 	case "short", "curto":
 		c.short(rest)
 	case "focus", "foco":
 		c.boolSetting(rest, &c.Cfg.Filters.SkipFocused,
-			"Não avisa quando a janela da sessão já está na frente.", "Avisa sempre, mesmo com a janela na frente.",
-			"No notifies when the session window is already in front.", "Always notifies, even with the window in front.",
-			"No avisa cuando la ventana de la sesión ya está al frente.", "Avisa siempre, incluso con la ventana al frente.")
+			"Não avisa quando a janela da sessão já está na frente (permissão e erro avisam sempre).", "Avisa sempre, mesmo com a janela na frente.",
+			"Does not notify when the session window is already in front (permission and error always notify).", "Always notifies, even with the window in front.",
+			"No avisa cuando la ventana de la sesión ya está al frente (permiso y error avisan siempre).", "Avisa siempre, incluso con la ventana al frente.")
 	case "dnd", "naoperturbe":
-		c.boolSetting(rest, &c.Cfg.Filters.DND, "Respeita o Não Perturbe do sistema (aviso sem som).", "Ignora o Não Perturbe.",
-			"Respects the system Do Not Disturb (silent notice).", "Ignores Do Not Disturb.",
-			"Respeta No molestar del sistema (aviso sin sonido).", "Ignora No molestar.")
+		c.boolSetting(rest, &c.Cfg.Filters.DND, "Com o Não Perturbe do sistema ligado, os avisos aparecem sem som.", "Toca som mesmo com o Não Perturbe ligado.",
+			"While the system Do Not Disturb is on, notices show without sound.", "Plays sound even while Do Not Disturb is on.",
+			"Con el No molestar del sistema activado, los avisos aparecen sin sonido.", "Suena incluso con No molestar activado.")
 	case "presentation", "apresentacao":
-		c.boolSetting(rest, &c.Cfg.Filters.Presence, "Modo apresentação: guarda os avisos e não mostra.", "Modo apresentação desligado.",
-			"Presentation mode: holds notices and does not show them.", "Presentation mode off.",
-			"Modo presentación: guarda los avisos y no los muestra.", "Modo presentación desactivado.")
+		c.boolSetting(rest, &c.Cfg.Filters.Presence, "Ao apresentar ou com um app em tela cheia, os avisos esperam e aparecem depois.", "Os avisos aparecem mesmo ao apresentar ou em tela cheia.",
+			"While you present or an app is in full screen, notices wait and show afterwards.", "Notices show even while you present or in full screen.",
+			"Al presentar o con una app en pantalla completa, los avisos esperan y aparecen después.", "Los avisos aparecen incluso al presentar o en pantalla completa.")
 	case "burst", "rajada":
-		c.boolSetting(rest, &c.Cfg.Burst, "Rajadas de avisos viram um só.", "Cada aviso aparece separado.",
-			"Bursts of notices become one.", "Each notice shows separately.",
-			"Las ráfagas de avisos se vuelven uno.", "Cada aviso aparece por separado.")
-	case "privacy", "privacidade":
-		c.boolSetting(rest, &c.Cfg.Privacy, "Modo privacidade: sem trecho da resposta, sem detalhes.", "Privacidade desligada.",
-			"Privacy mode: no response snippet, no details.", "Privacy off.",
-			"Modo privacidad: sin fragmento de la respuesta, sin detalles.", "Privacidad desactivada.")
-	case "snippet", "trecho":
-		c.boolSetting(rest, &c.Cfg.Snippet, "O aviso mostra o começo da resposta.", "O aviso não mostra o trecho da resposta.",
-			"The notice shows the start of the response.", "The notice no longer shows a snippet.",
-			"El aviso muestra el inicio de la respuesta.", "El aviso no muestra el fragmento.")
+		c.boolSetting(rest, &c.Cfg.Burst, "Vários avisos ao mesmo tempo viram um só.", "Cada aviso aparece separado.",
+			"Several notices at the same time become one.", "Each notice shows separately.",
+			"Varios avisos al mismo tiempo se vuelven uno.", "Cada aviso aparece por separado.")
+	case "detail", "detalhe", "detalle":
+		c.detailCmd(rest)
 	case "voice", "voz":
 		c.voice(rest)
 	case "project", "projeto":
 		c.projectCmd(rest)
 	case "away", "ausencia":
 		if len(rest) > 0 {
-			if n, err := strconv.Atoi(rest[0]); err == nil && n >= 0 {
-				c.Cfg.Filters.AwaySecs = n
-				c.save()
+			n, ok := parseAwaySecs(strings.Join(rest, " "))
+			if !ok {
+				c.say("Valor inválido: %s. Use segundos ou um tempo: /ping away 180, 90s, 3m", "Invalid value: %s. Use seconds or a time: /ping away 180, 90s, 3m", "Valor inválido: %s. Usa segundos o un tiempo: /ping away 180, 90s, 3m", strings.Join(rest, " "))
+				return 1
 			}
+			c.Cfg.Filters.AwaySecs = n
+			c.save()
 		}
-		c.say("Ausente = parado/bloqueado há %ds.", "Away = idle/locked for %ds.", "Ausente = inactivo/bloqueado hace %ds.", c.Cfg.Filters.AwaySecs)
+		h := humanSecs(c.Cfg.Filters.AwaySecs)
+		c.say("Você conta como ausente depois de %s sem mexer no PC ou com a tela bloqueada (aí o celular/webhook recebem os avisos).", "You count as away after %s without using the PC or with the screen locked (then the phone/webhook get the notices).", "Cuentas como ausente tras %s sin usar el PC o con la pantalla bloqueada (entonces el celular/webhook reciben los avisos).", h)
 	case "delay", "atraso":
 		c.delay(rest)
 	case "escalation", "escada":
 		c.escalation(rest)
 	case "snooze", "adiar":
 		if len(rest) > 0 {
-			if d, ok := core.ParseDuration(rest[0]); ok {
-				c.Cfg.SnoozeMin = int(d.Minutes())
-				c.save()
+			d, ok := core.ParseDuration(strings.Join(rest, " "))
+			if !ok || d < time.Minute {
+				c.say("Tempo inválido: %s. Use 10m, 15m, 1h... (no mínimo 1m)", "Invalid time: %s. Use 10m, 15m, 1h... (at least 1m)", "Tiempo inválido: %s. Usa 10m, 15m, 1h... (mínimo 1m)", strings.Join(rest, " "))
+				return 1
 			}
+			c.Cfg.SnoozeMin = int(d.Minutes())
+			c.save()
 		}
-		c.say("Botão de adiar: %d min.", "Snooze button: %d min.", "Botón de posponer: %d min.", c.Cfg.SnoozeMin)
+		c.say("Botão \"Lembrar em %d min\" no aviso.", "\"Remind me in %d min\" button on the notice.", "Botón \"Recordar en %d min\" en el aviso.", c.Cfg.SnoozeMin)
 	case "lang", "idioma", "language":
 		c.langCmd(rest)
 	case "sounds", "sons":
@@ -260,6 +261,29 @@ func (c *CLI) Run(args []string) int {
 		return 1
 	}
 	return 0
+}
+
+// detailCmd: nível de detalhe do aviso (full|short|private).
+func (c *CLI) detailCmd(args []string) {
+	if len(args) == 0 {
+		c.say("Detalhe: %s. Use: /ping detail full|short|private", "Detail: %s. Use: /ping detail full|short|private", "Detalle: %s. Usa: /ping detail full|short|private", c.detailLabel(c.Cfg.Detail))
+		return
+	}
+	switch norm(args[0]) {
+	case core.DetailFull, "completo":
+		c.Cfg.Detail = core.DetailFull
+		c.say("Detalhe completo: o aviso mostra o começo da resposta.", "Full detail: the notice shows the start of the answer.", "Detalle completo: el aviso muestra el inicio de la respuesta.")
+	case core.DetailShort, "curto", "corto":
+		c.Cfg.Detail = core.DetailShort
+		c.say("Detalhe curto: o aviso não mostra o trecho da resposta.", "Short detail: the notice does not show the start of the answer.", "Detalle corto: el aviso no muestra el inicio de la respuesta.")
+	case core.DetailPrivate, "privado":
+		c.Cfg.Detail = core.DetailPrivate
+		c.say("Detalhe privado: o aviso não mostra conteúdo (trecho, motivo do erro, nome do subagente), e o celular/webhook não recebem o trecho nem o nome do projeto.", "Private detail: the notice shows no content (answer, error reason, subagent name), and the phone/webhook get neither the answer nor the project name.", "Detalle privado: el aviso no muestra contenido (fragmento, motivo del error, nombre del subagente), y el celular/webhook no reciben el fragmento ni el nombre del proyecto.")
+	default:
+		c.say("Use: /ping detail full|short|private", "Use: /ping detail full|short|private", "Usa: /ping detail full|short|private")
+		return
+	}
+	c.save()
 }
 
 func (c *CLI) boolSetting(args []string, field *bool, onPT, offPT, onEN, offEN, onES, offES string) {
@@ -335,7 +359,7 @@ func (c *CLI) setSound(t, v string) int {
 		tc.Sound = "nenhum"
 		c.Cfg.Types[t] = tc
 		c.save()
-		c.say("%s: aparece sem barulho.", "%s: shows without sound.", "%s: aparece sin sonido.", core.TypeAlias(c.Lang, t))
+		c.say("%s: aparece sem som.", "%s: shows without sound.", "%s: aparece sin sonido.", core.TypeAlias(c.Lang, t))
 		return 0
 	}
 	if strings.ContainsAny(v, `/\`) {
@@ -366,11 +390,64 @@ func (c *CLI) setSound(t, v string) int {
 func (c *CLI) modeLabel(m string) string {
 	switch m {
 	case core.ModeOn:
-		return L(c.Lang, "com som", "sound", "con sonido")
+		return L(c.Lang, "com som", "with sound", "con sonido")
 	case core.ModeSilent:
-		return L(c.Lang, "silencioso", "silent", "silencioso")
+		return L(c.Lang, "sem som", "no sound", "sin sonido")
 	}
 	return L(c.Lang, "desligado", "off", "apagado")
+}
+
+// detailLabel: nome do nível de detalhe no idioma (o mesmo do painel).
+func (c *CLI) detailLabel(d string) string {
+	switch d {
+	case core.DetailShort:
+		return L(c.Lang, "curto (short)", "short", "corto (short)")
+	case core.DetailPrivate:
+		return L(c.Lang, "privado (private)", "private", "privado (private)")
+	}
+	return L(c.Lang, "completo (full)", "full", "completo (full)")
+}
+
+// onOff: "ligado"/"desligado" no idioma (fem = ligada/desligada em pt e es).
+func onOff(lang string, b, fem bool) string {
+	if b {
+		if fem {
+			return L(lang, "ligada", "on", "activada")
+		}
+		return L(lang, "ligado", "on", "activado")
+	}
+	if fem {
+		return L(lang, "desligada", "off", "apagada")
+	}
+	return L(lang, "desligado", "off", "apagado")
+}
+
+// typeLabels: nomes dos tipos no idioma, separados por vírgula.
+func typeLabels(lang string, types []string) string {
+	var out []string
+	for _, t := range types {
+		out = append(out, escTypeLabel(lang, t))
+	}
+	return strings.Join(out, ", ")
+}
+
+// unknownType: tipo de aviso que não existe, com a lista dos que existem.
+func (c *CLI) unknownType(w string) {
+	var all []string
+	for _, t := range core.AllTypes {
+		all = append(all, core.TypeAlias(c.Lang, t))
+	}
+	c.say("Tipo de aviso desconhecido: %s. Tipos: %s", "Unknown notice type: %s. Types: %s", "Tipo de aviso desconocido: %s. Tipos: %s", w, strings.Join(all, ", "))
+}
+
+// shownMode: o que o usuário ouve. Tipo "com som" mas com som "nenhum" aparece como silencioso.
+func shownMode(cfg *core.Config, t, m string) string {
+	if m == core.ModeOn {
+		if s := cfg.Types[t].Sound; s == "nenhum" || s == "none" {
+			return core.ModeSilent
+		}
+	}
+	return m
 }
 
 func (c *CLI) soundOf(t string) string {
@@ -451,10 +528,13 @@ func (c *CLI) projectCmd(args []string) {
 	if name == "" {
 		name = strings.ToLower(core.ProjectName(c.CWD))
 	}
-	if len(rest) > 0 {
-		if d, ok := core.ParseDuration(strings.Join(rest, " ")); ok {
-			dur = d
+	if len(rest) > 0 && action != "on" && action != "ligar" && action != "unmute" {
+		d, ok := core.ParseDuration(strings.Join(rest, " "))
+		if !ok {
+			c.say("Duração inválida: %s. Use 30m, 1h, 2h... ex.: /ping mute project %s 2h", "Invalid duration: %s. Use 30m, 1h, 2h... e.g. /ping mute project %s 2h", "Duración inválida: %s. Usa 30m, 1h, 2h... ej.: /ping mute project %s 2h", strings.Join(rest, " "), name)
+			return
 		}
+		dur = d
 	}
 	if c.Cfg.Projects == nil {
 		c.Cfg.Projects = map[string]core.ProjectCfg{}
@@ -518,30 +598,30 @@ func (c *CLI) only(args []string) {
 		}
 	}
 	if len(types) == 0 {
-		c.say("Aviso desconhecido: %s", "Unknown notification: %s", "Aviso desconocido: %s", args[0])
+		c.unknownType(args[0])
 		return
 	}
 	c.Cfg.Only = core.Only{Types: types}
 	c.save()
-	c.say("Só avisa: %s. /ping all volta ao normal.", "Only notifies: %s. /ping all goes back to normal.", "Solo avisa: %s. /ping all vuelve a lo normal.", strings.Join(types, ", "))
+	c.say("Só avisa: %s. /ping all volta ao normal.", "Only notifies: %s. /ping all goes back to normal.", "Solo avisa: %s. /ping all vuelve a lo normal.", typeLabels(c.Lang, types))
 }
 
 func (c *CLI) short(args []string) {
 	if len(args) == 0 {
-		c.say("Ignorar respostas curtas: %ds.", "Skip short responses: %ds.", "Ignorar respuestas cortas: %ds.", c.Cfg.Filters.ShortSecs)
+		c.say("Respostas com menos de %ds não avisam.", "Answers shorter than %ds do not notify.", "Respuestas de menos de %ds no avisan.", c.Cfg.Filters.ShortSecs)
 		return
 	}
 	if norm(args[0]) == "off" || args[0] == "0" {
 		c.Cfg.Filters.ShortSecs = 0
 		c.save()
-		c.say("Aviso de Terminou em toda resposta, mesmo curta.", "Done notice on every response, even short ones.", "Aviso de Terminó en toda respuesta, incluso corta.")
+		c.say("Avisa \"terminou\" em toda resposta, mesmo curta.", "Notifies \"done\" on every answer, even short ones.", "Avisa \"terminó\" en toda respuesta, incluso corta.")
 		return
 	}
 	d, ok := core.ParseDuration(args[0])
 	if !ok {
 		n, err := strconv.Atoi(args[0])
 		if err != nil {
-			c.say("Use: /ping short <segundos|off>", "Use: /ping short <seconds|off>", "Usa: /ping short <segundos|off>")
+			c.say("Use: /ping short <segundos|off>   ex.: /ping short 60", "Use: /ping short <seconds|off>   e.g. /ping short 60", "Usa: /ping short <segundos|off>   ej.: /ping short 60")
 			return
 		}
 		d = time.Duration(n) * time.Second
@@ -551,20 +631,26 @@ func (c *CLI) short(args []string) {
 	}
 	c.Cfg.Filters.ShortSecs = int(d.Seconds())
 	c.save()
-	c.say("Respostas com menos de %ds não avisam.", "Responses shorter than %ds do not notify.", "Respuestas de menos de %ds no avisan.", c.Cfg.Filters.ShortSecs)
+	c.say("Respostas com menos de %ds não avisam.", "Answers shorter than %ds do not notify.", "Respuestas de menos de %ds no avisan.", c.Cfg.Filters.ShortSecs)
 }
 
 func (c *CLI) delay(args []string) {
-	if len(args) >= 2 {
-		n, err := strconv.Atoi(args[1])
-		if err == nil && n >= 0 && n <= 60 {
-			if t, ok := core.TypeFromAlias(args[0]); ok && t == core.TPermission {
-				c.Cfg.Delay.Permission = n
-			} else if ok && t == core.TIdle {
-				c.Cfg.Delay.Idle = n
-			}
-			c.save()
+	if len(args) > 0 {
+		t, tok := core.TypeFromAlias(args[0])
+		n, err := 0, error(nil)
+		if len(args) >= 2 {
+			n, err = strconv.Atoi(args[1])
 		}
+		if len(args) < 2 || !tok || (t != core.TPermission && t != core.TIdle) || err != nil || n < 0 || n > 60 {
+			c.say("Use: /ping delay permissão|esperando <0 a 60 segundos>   ex.: /ping delay permissão 5", "Use: /ping delay permission|waiting <0 to 60 seconds>   e.g. /ping delay permission 5", "Usa: /ping delay permiso|esperando <0 a 60 segundos>   ej.: /ping delay permiso 5")
+			return
+		}
+		if t == core.TPermission {
+			c.Cfg.Delay.Permission = n
+		} else {
+			c.Cfg.Delay.Idle = n
+		}
+		c.save()
 	}
 	c.say("Espera antes de avisar: permissão %ds, esperando %ds (cancela se você responder).", "Wait before notifying: permission %ds, waiting %ds (cancelled if you answer).", "Espera antes de avisar: permiso %ds, esperando %ds (se cancela si respondes).", c.Cfg.Delay.Permission, c.Cfg.Delay.Idle)
 }
@@ -573,26 +659,112 @@ func (c *CLI) escalation(args []string) {
 	if len(args) > 0 {
 		switch norm(args[0]) {
 		case "steps", "degraus":
-			if len(args) > 1 {
-				var st []int
-				for _, p := range strings.Split(args[1], ",") {
-					if n, err := strconv.Atoi(strings.TrimSpace(p)); err == nil && n >= 0 {
-						st = append(st, n)
-					}
-				}
-				if len(st) > 0 {
-					sort.Ints(st)
-					c.Cfg.Escalation.Steps = st
-				}
+			st, ok := parseSteps(strings.Join(args[1:], ""))
+			if !ok {
+				c.say("Degraus inválidos: use minutos separados por vírgula, ex.: /ping escalation steps 0,5,15", "Invalid steps: use minutes separated by commas, e.g. /ping escalation steps 0,5,15", "Escalones inválidos: usa minutos separados por coma, ej.: /ping escalation steps 0,5,15")
+				return
 			}
+			c.Cfg.Escalation.Steps = st
 		default:
-			if v, ok := isOn(args[0]); ok {
-				c.Cfg.Escalation.Enabled = v
+			v, ok := isOn(args[0])
+			if !ok {
+				c.say("Use: /ping escalation on|off | escalation steps 0,5,15", "Use: /ping escalation on|off | escalation steps 0,5,15", "Usa: /ping escalation on|off | escalation steps 0,5,15")
+				return
 			}
+			c.Cfg.Escalation.Enabled = v
 		}
 		c.save()
 	}
-	c.say("Escada: %v (min) · ativa: %v · tipos: %s", "Ladder: %v (min) · on: %v · types: %s", "Escalera: %v (min) · activa: %v · tipos: %s", c.Cfg.Escalation.Steps, c.Cfg.Escalation.Enabled, strings.Join(c.Cfg.Escalation.Types, ","))
+	fmt.Fprintln(c.Out, escalationText(c.Lang, c.Cfg.Escalation))
+}
+
+// parseSteps lê "0,5,15" (minutos): todos inteiros >= 0, senão recusa tudo.
+func parseSteps(s string) ([]int, bool) {
+	if strings.TrimSpace(s) == "" {
+		return nil, false
+	}
+	var st []int
+	for _, p := range strings.Split(s, ",") {
+		n, err := strconv.Atoi(strings.TrimSpace(p))
+		if err != nil || n < 0 || n > 24*60 {
+			return nil, false
+		}
+		st = append(st, n)
+	}
+	sort.Ints(st)
+	return st, true
+}
+
+// escalationText descreve a insistência em linguagem natural.
+func escalationText(lang string, e core.Escalation) string {
+	if !e.Enabled {
+		return L(lang, "Insistência desligada.", "Insistence off.", "Insistencia desactivada.")
+	}
+	mn := func(n int) string {
+		return fmt.Sprintf(L(lang, "aos %d min", "at %d min", "a los %d min"), n)
+	}
+	var parts []string
+	for i, n := range e.Steps {
+		switch i {
+		case 0:
+			if n == 0 {
+				parts = append(parts, L(lang, "aviso agora", "notice now", "aviso ahora"))
+			} else {
+				parts = append(parts, L(lang, "aviso ", "notice ", "aviso ")+mn(n))
+			}
+		case 1:
+			parts = append(parts, L(lang, "de novo ", "again ", "otra vez ")+mn(n))
+		default:
+			parts = append(parts, L(lang, "celular ", "phone ", "celular ")+mn(n))
+		}
+	}
+	var types []string
+	for _, t := range e.Types {
+		types = append(types, escTypeLabel(lang, t))
+	}
+	return fmt.Sprintf(L(lang, "Insistência ligada: %s · tipos: %s", "Insistence on: %s · types: %s", "Insistencia activada: %s · tipos: %s"),
+		strings.Join(parts, ", "), strings.Join(types, ", "))
+}
+
+// escTypeLabel: nome curto e legível do tipo (com acento) para frases e listas.
+func escTypeLabel(lang, t string) string {
+	switch t {
+	case core.TPermission:
+		return L(lang, "permissão", "permission", "permiso")
+	case core.TIdle:
+		return L(lang, "esperando", "waiting", "esperando")
+	case core.TError:
+		return L(lang, "erro", "error", "error")
+	}
+	return core.TypeAlias(lang, t)
+}
+
+// parseAwaySecs aceita segundos inteiros ("180") ou um tempo ("90s", "3m").
+func parseAwaySecs(s string) (int, bool) {
+	s = strings.TrimSpace(s)
+	if n, err := strconv.Atoi(s); err == nil {
+		return n, n >= 0 && n <= 24*3600
+	}
+	d, ok := core.ParseDuration(s)
+	if !ok || d > 24*time.Hour {
+		return 0, false
+	}
+	return int(d.Seconds()), true
+}
+
+// humanSecs: 45 -> "45 s", 180 -> "3 min", 200 -> "3 min 20 s", 7200 -> "2 h".
+func humanSecs(n int) string {
+	switch {
+	case n < 60:
+		return fmt.Sprintf("%d s", n)
+	case n < 3600 && n%60 == 0:
+		return fmt.Sprintf("%d min", n/60)
+	case n < 3600:
+		return fmt.Sprintf("%d min %d s", n/60, n%60)
+	case n%3600 == 0:
+		return fmt.Sprintf("%d h", n/3600)
+	}
+	return fmt.Sprintf("%d h %d min", n/3600, (n%3600)/60)
 }
 
 func (c *CLI) langCmd(args []string) {
@@ -622,15 +794,26 @@ func (c *CLI) tray(args []string) {
 	if len(args) > 0 {
 		if norm(args[0]) == "hotkey" || norm(args[0]) == "atalho" {
 			if len(args) > 1 {
-				c.Cfg.Tray.Hotkey = strings.Join(args[1:], "")
+				hk, ok := core.NormalizeHotkey(strings.Join(args[1:], ""))
+				if !ok {
+					c.say("Atalho inválido: %s. Use um modificador (Ctrl, Alt, Shift ou Win) mais uma letra, número ou F1-F12, ex.: Ctrl+Shift+F9", "Invalid hotkey: %s. Use a modifier (Ctrl, Alt, Shift or Win) plus a letter, digit or F1-F12, e.g. Ctrl+Shift+F9", "Atajo inválido: %s. Usa un modificador (Ctrl, Alt, Shift o Win) más una letra, número o F1-F12, ej.: Ctrl+Shift+F9", strings.Join(args[1:], " "))
+					return
+				}
+				c.Cfg.Tray.Hotkey = hk
 				c.save()
 			}
 		} else if v, ok := isOn(args[0]); ok {
 			c.Cfg.Tray.Enabled = v
 			c.save()
+		} else {
+			c.say("Use: /ping tray on|off | tray hotkey Ctrl+Shift+F9", "Use: /ping tray on|off | tray hotkey Ctrl+Shift+F9", "Usa: /ping tray on|off | tray hotkey Ctrl+Shift+F9")
+			return
 		}
 	}
-	c.say("Bandeja: %v · atalho: %s", "Tray: %v · hotkey: %s", "Bandeja: %v · atajo: %s", c.Cfg.Tray.Enabled, c.Cfg.Tray.Hotkey)
+	c.say("Pato na bandeja: %s · atalho: %s", "Tray duck: %s · hotkey: %s", "Patito en la bandeja: %s · atajo: %s", onOff(c.Lang, c.Cfg.Tray.Enabled, false), c.Cfg.Tray.Hotkey)
+	if sys.GOOS != "windows" {
+		c.say("(A bandeja e o atalho só existem no Windows.)", "(The tray and the hotkey are Windows only.)", "(La bandeja y el atajo solo existen en Windows.)")
+	}
 }
 
 func (c *CLI) remind(args []string) {
@@ -703,19 +886,21 @@ func (c *CLI) status() {
 		line += " · " + L(c.Lang, "só ", "only ", "solo ") + filepath.Base(cfg.Only.Project)
 	}
 	if len(cfg.Only.Types) > 0 {
-		line += " · " + L(c.Lang, "só ", "only ", "solo ") + strings.Join(cfg.Only.Types, ",")
+		line += " · " + L(c.Lang, "só ", "only ", "solo ") + typeLabels(c.Lang, cfg.Only.Types)
 	}
 	fmt.Fprintln(c.Out, line)
 	fmt.Fprintf(c.Out, "\n%-14s %-12s %s\n", L(c.Lang, "AVISO", "NOTICE", "AVISO"), L(c.Lang, "ESTADO", "STATE", "ESTADO"), L(c.Lang, "SOM", "SOUND", "SONIDO"))
 	for _, t := range core.AllTypes {
 		m, _, _ := cfg.EffectiveMode(t)
+		m = shownMode(cfg, t, m)
 		fmt.Fprintf(c.Out, "%-14s %-12s %s\n", core.TypeAlias(c.Lang, t), c.modeLabel(m), c.soundOf(t))
 	}
 	fmt.Fprintln(c.Out)
-	fmt.Fprintf(c.Out, L(c.Lang, "Resposta curta: <%ds · janela em foco: %s · espera: permissão %ds, esperando %ds\n", "Short response: <%ds · focused window: %s · wait: permission %ds, waiting %ds\n", "Respuesta corta: <%ds · ventana en foco: %s · espera: permiso %ds, esperando %ds\n"),
+	fmt.Fprintf(c.Out, L(c.Lang, "Ignora respostas com menos de %ds · janela já na frente: %s · espera antes de avisar: permissão %ds, esperando %ds\n", "Skips answers shorter than %ds · window already in front: %s · wait before notifying: permission %ds, waiting %ds\n", "Ignora respuestas de menos de %ds · ventana ya al frente: %s · espera antes de avisar: permiso %ds, esperando %ds\n"),
 		cfg.Filters.ShortSecs, c.skipLabel(cfg.Filters.SkipFocused), cfg.Delay.Permission, cfg.Delay.Idle)
-	fmt.Fprintf(c.Out, L(c.Lang, "Escada: %v min (%v) · lembrar: %d min · privacidade: %v · voz: %v\n", "Ladder: %v min (%v) · snooze: %d min · privacy: %v · voice: %v\n", "Escalera: %v min (%v) · posponer: %d min · privacidad: %v · voz: %v\n"),
-		cfg.Escalation.Steps, cfg.Escalation.Enabled, cfg.SnoozeMin, cfg.Privacy, cfg.Voice)
+	fmt.Fprintln(c.Out, escalationText(c.Lang, cfg.Escalation))
+	fmt.Fprintf(c.Out, L(c.Lang, "Botão Lembrar: %d min · detalhe: %s · voz: %s\n", "Remind me button: %d min · detail: %s · voice: %s\n", "Botón Recordar: %d min · detalle: %s · voz: %s\n"),
+		cfg.SnoozeMin, c.detailLabel(cfg.Detail), onOff(c.Lang, cfg.Voice, true))
 	phone := L(c.Lang, "desligado", "off", "apagado")
 	if cfg.Phone.Enabled {
 		phone = "ntfy " + core.MaskSecret(cfg.Phone.Topic)
@@ -724,15 +909,19 @@ func (c *CLI) status() {
 	if cfg.Webhook.Enabled {
 		hook = cfg.Webhook.Kind + " " + core.MaskURL(cfg.Webhook.URL)
 	}
-	fmt.Fprintf(c.Out, L(c.Lang, "Celular: %s · webhook: %s · bandeja: %v\n", "Phone: %s · webhook: %s · tray: %v\n", "Celular: %s · webhook: %s · bandeja: %v\n"), phone, hook, cfg.Tray.Enabled)
-	fmt.Fprintf(c.Out, L(c.Lang, "Regras: %d · modos: %d · horários silenciosos: %d · projetos ajustados: %d\n", "Rules: %d · modes: %d · quiet hours: %d · projects tuned: %d\n", "Reglas: %d · modos: %d · horarios silenciosos: %d · proyectos ajustados: %d\n"),
+	line = fmt.Sprintf(L(c.Lang, "Celular: %s · webhook: %s", "Phone: %s · webhook: %s", "Celular: %s · webhook: %s"), phone, hook)
+	if sys.GOOS == "windows" {
+		line += L(c.Lang, " · pato na bandeja: ", " · tray duck: ", " · patito en la bandeja: ") + onOff(c.Lang, cfg.Tray.Enabled, false)
+	}
+	fmt.Fprintln(c.Out, line)
+	fmt.Fprintf(c.Out, L(c.Lang, "Regras: %d · modos: %d · horários silenciosos: %d · projetos com ajuste: %d\n", "Rules: %d · modes: %d · quiet hours: %d · projects with their own setting: %d\n", "Reglas: %d · modos: %d · horarios silenciosos: %d · proyectos con ajuste: %d\n"),
 		len(cfg.Rules), len(cfg.Modes), len(cfg.Quiet), len(cfg.Projects))
 	fmt.Fprintln(c.Out, L(c.Lang, "Ajuda: /ping help", "Help: /ping help", "Ayuda: /ping help"))
 }
 
 func (c *CLI) skipLabel(b bool) string {
 	if b {
-		return L(c.Lang, "não avisa", "skips", "no avisa")
+		return L(c.Lang, "não avisa", "no notice", "no avisa")
 	}
 	return L(c.Lang, "avisa", "notifies", "avisa")
 }
@@ -754,9 +943,10 @@ func (c *CLI) statusJSON() {
 		Mode      string `json:"mode,omitempty"`
 		Phone     bool   `json:"phone"`
 		Voice     bool   `json:"voice"`
+		Detail    string `json:"detail"`
 		Rules     int    `json:"rules"`
 		Types     []row  `json:"types"`
-	}{Version: Version, Lang: c.Lang, Enabled: cfg.Enabled, Mode: cfg.Mode, Voice: cfg.Voice, Rules: len(cfg.Rules)}
+	}{Version: Version, Lang: c.Lang, Enabled: cfg.Enabled, Mode: cfg.Mode, Voice: cfg.Voice, Detail: cfg.Detail, Rules: len(cfg.Rules)}
 	if cfg.MutedAt(time.Now()) {
 		if t, ok := core.ParseTime(cfg.MuteUntil); ok {
 			out.MuteUntil = t.Local().Format("15:04")
@@ -765,6 +955,7 @@ func (c *CLI) statusJSON() {
 	out.Phone = cfg.Phone.Enabled
 	for _, t := range core.AllTypes {
 		m, _, _ := cfg.EffectiveMode(t)
+		m = shownMode(cfg, t, m)
 		out.Types = append(out.Types, row{Type: t, Label: core.TypeAlias(c.Lang, t), Mode: m, Sound: c.soundOf(t)})
 	}
 	b, _ := json.Marshal(out)
@@ -804,7 +995,7 @@ func (c *CLI) voice(args []string) {
 		}
 	}
 	if c.Cfg.Voice {
-		c.say("Voz curta ligada (diz só o projeto e o tipo, nunca o trecho).", "Short voice on (says only the project and type, never the snippet).", "Voz corta activada (dice solo el proyecto y el tipo, nunca el fragmento).")
+		c.say("Voz curta ligada (diz só o projeto e o tipo, nunca o texto da resposta).", "Short voice on (says only the project and type, never the answer text).", "Voz corta activada (dice solo el proyecto y el tipo, nunca el texto de la respuesta).")
 	} else {
 		c.say("Voz desligada (padrão). /ping voice on para ligar.", "Voice off (default). /ping voice on to enable.", "Voz desactivada (por defecto). /ping voice on para activar.")
 	}

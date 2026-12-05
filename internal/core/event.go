@@ -123,6 +123,11 @@ func classify(e *Event) string {
 			return TIdle
 		}
 	case "SubagentStop":
+		// agent_type vazio = subagente interno do Claude Code (roda depois de cada
+		// resposta, sem Task/Agent do usuário): só conta no estado, nunca avisa.
+		if strings.TrimSpace(e.AgentType) == "" {
+			return ""
+		}
 		return TSubagent
 	case "TaskCompleted":
 		return TTask

@@ -123,7 +123,7 @@ func init() {
 		"t.reminder":    {"Lembrete", "Reminder", "Recordatorio"},
 		// apelidos (formas curtas do /ping)
 		"alias.stop":        {"terminou", "done", "terminó"},
-		"alias.permission":  {"permissao", "permission", "permiso"},
+		"alias.permission":  {"permissão", "permission", "permiso"},
 		"alias.idle":        {"esperando", "waiting", "esperando"},
 		"alias.error":       {"erro", "error", "error"},
 		"alias.subagent":    {"subagente", "subagent", "subagente"},
@@ -160,7 +160,7 @@ func init() {
 		"btn.dismiss":      {"Dispensar", "Dismiss", "Descartar"},
 		"burst.title":      {"Várias sessões", "Several sessions", "Varias sesiones"},
 		"burst.body":       {"%d avisos recentes: %s", "%d recent notices: %s", "%d avisos recientes: %s"},
-		"held.title":       {"Avisos guardados", "Held notifications", "Avisos guardados"},
+		"held.title":       {"Avisos guardados", "Held notices", "Avisos guardados"},
 		"held.body":        {"%d aviso(s) chegaram enquanto você apresentava.", "%d notice(s) arrived while you were presenting.", "%d aviso(s) llegaron mientras presentabas."},
 		"esc.title":        {"Ainda esperando: %s", "Still waiting: %s", "Todavía esperando: %s"},
 		"esc.body":         {"Há %s sem resposta.", "No answer for %s.", "Sin respuesta desde hace %s."},

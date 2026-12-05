@@ -123,6 +123,47 @@ func SubscribeURL(server, topic string) string {
 	return strings.TrimRight(server, "/") + "/" + topic
 }
 
+// DeepLink monta o link ntfy://host[:porta][/prefixo]/topico[?display=...][&secure=false]
+// que o app ntfy do Android abre já inscrito no tópico (https não é aceito como deep link).
+// Servidor sem esquema é tratado como https; http leva secure=false.
+func DeepLink(server, topic, display string) string {
+	server = strings.TrimSpace(server)
+	if server == "" {
+		server = "https://ntfy.sh"
+	}
+	if !strings.Contains(server, "://") {
+		server = "https://" + server
+	}
+	host, prefix, insecure := "ntfy.sh", "", false
+	if u, err := neturl.Parse(server); err == nil && u.Host != "" {
+		host = u.Host
+		prefix = strings.Trim(u.Path, "/")
+		insecure = strings.EqualFold(u.Scheme, "http")
+	}
+	link := "ntfy://" + host + "/"
+	if prefix != "" {
+		link += prefix + "/"
+	}
+	link += topic
+	var q []string
+	if display = strings.TrimSpace(display); display != "" {
+		q = append(q, "display="+strings.ReplaceAll(neturl.QueryEscape(display), "+", "%20"))
+	}
+	if insecure {
+		q = append(q, "secure=false")
+	}
+	if len(q) > 0 {
+		link += "?" + strings.Join(q, "&")
+	}
+	return link
+}
+
+// QRPNG gera o QR como imagem PNG (512 px, correção média, margem branca).
+// Em terminais com espaçamento entre linhas o QR em texto distorce; a imagem sempre escaneia.
+func QRPNG(content string) ([]byte, error) {
+	return qrcode.Encode(content, qrcode.Medium, 512)
+}
+
 // QRText desenha o QR no terminal com meio-blocos.
 func QRText(content string) (string, error) {
 	q, err := qrcode.New(content, qrcode.Low)

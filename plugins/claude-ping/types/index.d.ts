@@ -8,6 +8,7 @@ export type PingStatus = {
   mode?: string
   phone: boolean
   voice: boolean
+  detail?: string
   rules: number
   types: PingType[]
 }

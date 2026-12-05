@@ -135,8 +135,7 @@ type Config struct {
 	Types      map[string]TypeCfg    `json:"types,omitempty"`
 	Filters    Filters               `json:"filters"`
 	Delay      Delay                 `json:"delay"`
-	Privacy    bool                  `json:"privacy"`
-	Snippet    bool                  `json:"snippet"`
+	Detail     string                `json:"detail"` // full|short|private
 	Quiet      []Quiet               `json:"quiet,omitempty"`
 	Rules      []Rule                `json:"rules,omitempty"`
 	Modes      map[string]Mode       `json:"modes,omitempty"`
@@ -171,7 +170,7 @@ func DefaultConfig() Config {
 		Enabled: true,
 		Filters: Filters{ShortSecs: 30, SkipFocused: true, DND: true, Presence: true, AwaySecs: 180},
 		Delay:   Delay{Permission: 3, Idle: 2},
-		Snippet: true,
+		Detail:  DetailFull,
 		Escalation: Escalation{Enabled: true, Steps: []int{0, 5, 15},
 			Types: []string{TPermission, TIdle, TError}},
 		SnoozeMin: 10,
@@ -199,8 +198,49 @@ func LoadConfig() Config {
 	if err != nil {
 		return c
 	}
+	c.Detail = "" // vazio = o arquivo não tem `detail`: migra das chaves antigas (padrão full)
 	_ = json.Unmarshal(b, &c) // campos ausentes mantêm o padrão
+	var old struct {
+		Privacy *bool `json:"privacy"`
+		Snippet *bool `json:"snippet"`
+	}
+	_ = json.Unmarshal(b, &old)
+	c.migrateDetail(old.Privacy, old.Snippet)
 	return c
+}
+
+// migrateDetail converte as chaves antigas (privacy/snippet) no nível detail quando o config não tem `detail`.
+func (c *Config) migrateDetail(privacy, snippet *bool) {
+	switch c.Detail {
+	case DetailFull, DetailShort, DetailPrivate:
+		return
+	}
+	switch {
+	case privacy != nil && *privacy:
+		c.Detail = DetailPrivate
+	case snippet != nil && !*snippet:
+		c.Detail = DetailShort
+	default:
+		c.Detail = DetailFull
+	}
+}
+
+// Níveis de detalhe do aviso.
+const (
+	DetailFull    = "full"
+	DetailShort   = "short"
+	DetailPrivate = "private"
+)
+
+// NextDetail gira full -> short -> private -> full.
+func NextDetail(d string) string {
+	switch d {
+	case DetailFull:
+		return DetailShort
+	case DetailShort:
+		return DetailPrivate
+	}
+	return DetailFull
 }
 
 func (c *Config) Save() error {

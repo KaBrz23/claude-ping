@@ -12,19 +12,19 @@
   <img src="docs/img/ping-anim.gif" alt="Ping, o pato, na bandeja" width="360">
 </p>
 
-## O que ele faz
+## O que é
 
-O Ping avisa quando o Claude Code precisa de você, para você fazer outra coisa em vez de ficar olhando a aba toda hora.
+O Ping avisa quando o Claude Code precisa de você. Você pode fazer outra coisa e parar de olhar a aba a cada minuto.
 
-- **Avisos nativos** quando o Claude termina, pede permissão, espera você ou dá erro. Cada aviso mostra projeto, branch e duração, e tem um botão "Abrir no ..." que leva de volta à janela certa (VS Code, Windows Terminal, Git Bash, PowerShell, JetBrains...).
-- **Sem barulho à toa**: ignora respostas curtas e a janela que você já está olhando, respeita o "Não perturbe", horários silenciosos e apresentações.
-- **Lembretes**: botão "Lembrar em 10 min", aviso que insiste se você não responde e lembretes pessoais.
-- **Celular e webhook** (opcionais): manda para o celular (ntfy, configurado com QR code) ou para Slack, Teams ou Discord. Desligados por padrão; só sai o tipo, o projeto e a hora.
-- **Regras em linguagem natural**: `/ping se o deploy falhar me manda no celular` ou `/ping fim de semana só erro`.
-- **Painel**: `/ping` sozinho abre um painel com botões para ligar/desligar, silenciar, testar e trocar cada tipo de aviso.
-- **Pato na bandeja** (Windows) com contador, e **Ctrl+Alt+P** para ir à sessão que espera há mais tempo.
+- **Um aviso na tela** quando o Claude termina, pede permissão, espera sua resposta ou para com um erro. Ele mostra o projeto, a branch e quanto tempo levou. Um botão leva de volta à janela certa (VS Code, Windows Terminal, Git Bash, PowerShell, JetBrains...).
+- **Sem barulho à toa**: sem aviso para respostas muito curtas ou quando você já está olhando a janela. Respeita o "Não perturbe", horários silenciosos e apresentações.
+- **Lembretes**: botão "Lembrar em 10 min", aviso que insiste se você não responde e seus próprios lembretes.
+- **Celular e chat (opcional)**: manda os avisos para o celular (app ntfy) ou para Slack, Teams ou Discord. Desligado até você configurar.
+- **Regras com as suas palavras**: `/ping se o deploy falhar me manda no celular`.
+- **Painel**: `/ping` sozinho abre um painel com botões.
+- **Pato na bandeja** (só Windows): mostra quantos avisos esperam por você. **Ctrl+Alt+P** vai para a sessão que espera há mais tempo.
 
-Um programa nativo pequeno (Go), cerca de 100 ms por aviso. Sem telemetria, sem conta.
+Um programa pequeno, cerca de 100 ms por aviso. Sem conta, sem telemetria.
 
 ## Instalação
 
@@ -36,125 +36,133 @@ Você precisa do Claude Code (terminal, VS Code, JetBrains ou app desktop).
    /plugin marketplace add KaBrz23/claude-ping
    ```
 
-   Depois instale o plugin:
+2. Instale o plugin. Escolha o escopo **user**, para o Ping valer em todos os projetos:
 
    ```
    /plugin install ping@claude-ping
    ```
 
-   Escolha o escopo **user**, para o Ping valer em todos os projetos.
-2. Abra uma sessão nova do Claude Code (ou recarregue a janela do VS Code).
-3. Digite `/ping test` para ver um aviso de cada tipo, e `/ping help` para ver todos os comandos.
+3. Abra uma sessão nova do Claude Code (no VS Code: recarregue a janela).
 
-O `/ping` responde na hora, sem passar pelo modelo. Numa versão do Claude Code sem suporte a mods, o `/ping` não aparece: use `/ping:ping` (mesmos argumentos).
+Se o `/ping` não aparecer, sua versão do Claude Code não tem suporte a mods: use `/ping:ping`, com as mesmas palavras depois.
 
-**Atualizações:** o Claude Code não atualiza sozinho plugins de marketplaces da comunidade. Ligue uma vez: `/plugin` > **Marketplaces** > `claude-ping` > **Enable auto-update**. Para atualizar na mão: `/plugin marketplace update claude-ping` e abra uma sessão nova.
-**Desinstalar:** `/plugin uninstall ping@claude-ping` e `/plugin marketplace remove claude-ping`.
+## Primeiros passos
 
-## Comece por aqui
+1. `/ping test`: você vê um aviso de cada tipo. Se nada aparecer, rode `/ping doctor`.
+2. `/ping`: abre o painel. Clique num tipo para trocar entre com som, sem som e desligado.
+3. `/ping mute 1h`: sem som por uma hora (os avisos continuam aparecendo). `/ping unmute` desfaz.
+4. `/ping help`: todos os comandos.
+
+## Comandos mais úteis
 
 | Comando | O que faz |
 |---|---|
-| `/ping` | abre o painel e mostra o estado |
-| `/ping help` | todos os comandos, agrupados |
+| `/ping` | estado e painel |
 | `/ping test` | um aviso de cada tipo |
-| `/ping mute 1h` | silêncio por uma hora (`/ping unmute` desfaz) |
+| `/ping mute <tempo>` / `unmute` | sem som por um tempo, ex.: `15m`, `1h`, `2h30m` (número sozinho = minutos) |
+| `/ping on` / `off` | liga / desliga todos os avisos |
+| `/ping <tipo> on\|silent\|off` | um tipo com som / sem som / desligado, ex.: `/ping terminou silent` |
+| `/ping only here` / `all` | só o projeto em que você está / volta a tudo |
 | `/ping doctor` | por que um aviso não apareceu |
-| `/ping <qualquer frase>` | o Claude transforma em regra (veja [Regras e modos](#regras-e-modos)) |
+| `/ping phone` | configura os avisos no celular ([como](#configurar-o-celular)) |
+| `/ping <qualquer frase>` | o Claude transforma em regra ([exemplos](#regras-e-modos)) |
+| `/ping help` | todos os comandos |
 
 ## Tipos de aviso
 
 | Tipo | Quando | Padrão |
 |---|---|---|
 | `terminou` | o Claude terminou de responder | ligado |
-| `permissao` | o Claude pede permissão para usar uma ferramenta | ligado |
+| `permissão` | o Claude pede permissão para usar uma ferramenta | ligado |
 | `esperando` | o Claude está esperando sua resposta | ligado |
-| `erro` | o turno falhou (erro da API, limite de uso...) | ligado |
+| `erro` | a resposta parou com um erro (erro da API, limite de uso...) | ligado |
 | `subagente` | um subagente terminou | desligado |
 | `tarefa` | uma tarefa foi concluída | desligado |
-| `negada` | uma ferramenta foi negada | desligado |
+| `negada` | uma ferramenta foi bloqueada | desligado |
 | `conector` | um conector MCP pergunta algo a você | desligado |
-| `compactando` | a conversa está sendo compactada | desligado |
+| `compactando` | a conversa está sendo resumida | desligado |
 
-Ligue ou desligue com `/ping <tipo> on|silent|off` (silent = aparece sem som). Os nomes em inglês (`done`, `permission`...) também funcionam.
+Os nomes em inglês e espanhol (`done`, `permission`, `terminó`, `permiso`...) também funcionam, e `permissao` sem acento também.
 
-## Comandos
+## Todos os comandos
 
 **Ligar, desligar e silenciar**
 
 | Comando | O que faz |
 |---|---|
 | `/ping on` / `off` | liga / desliga todos os avisos |
-| `/ping status` | estado de tudo (o mesmo que `/ping` num terminal) |
-| `/ping mute 30m` / `unmute` | silencia por um tempo: os avisos aparecem, sem som |
-| `/ping once` | avisa só o próximo "terminou" desta sessão, mesmo em silêncio |
-| `/ping only here` | só avisos do projeto em que você está agora |
-| `/ping only <tipo>` / `all` | só um tipo / volta a todos |
-| `/ping mute project <nome> [tempo]` / `mute this` | silencia um projeto (padrão 8 h) / o atual |
-| `/ping off project <nome>` / `on project <nome>` | desliga um projeto / religa |
+| `/ping mute <tempo>` / `unmute` | sem som por um tempo; os avisos continuam aparecendo |
+| `/ping once` | avisa o próximo "terminou" desta sessão, mesmo em silêncio |
+| `/ping only here` | só avisos do projeto em que você está |
+| `/ping only <tipo>` / `all` | só um tipo / volta a tudo |
+| `/ping mute project <nome> [tempo]` / `mute this` | silencia um projeto (padrão 8 h) / o projeto em que você está |
+| `/ping off project <nome>` / `on project <nome>` | desliga um projeto / liga de novo |
 | `/ping <tipo> on\|silent\|off` | por tipo: com som, sem som, desligado |
 
-**Filtros**
+**Filtros (quando não avisar)**
 
 | Comando | O que faz |
 |---|---|
-| `/ping short <segundos\|off>` | ignora respostas mais curtas que isso (padrão 30 s) |
-| `/ping focus on\|off` | não avisa com a janela do Claude já na frente (permissão e erro avisam mesmo assim) |
+| `/ping short <seg\|off>` | sem "terminou" para respostas mais curtas que isso (padrão 30 segundos) |
+| `/ping focus on\|off` | sem aviso quando a janela do Claude já está na frente (permissão e erro avisam sempre) |
 | `/ping dnd on\|off` | sem som com o "Não perturbe" do sistema ligado |
 | `/ping presentation on\|off` | segura os avisos enquanto você apresenta ou um app está em tela cheia, e mostra depois |
-| `/ping burst on\|off` | vários avisos de uma vez viram um só |
-| `/ping delay permissao <seg>` / `delay esperando <seg>` | espera antes de avisar; cancela se você responder antes |
-| `/ping quiet add --days weekdays --from 12:00 --to 13:00` | horário silencioso; `--days daily\|weekdays\|weekend\|mon,tue`, `--only error,permission` mantém esses, `--off` esconde em vez de só tirar o som |
-| `/ping quiet list` / `quiet rm <n>` | lista / apaga horários silenciosos |
+| `/ping burst on\|off` | vários avisos ao mesmo tempo viram um só |
+| `/ping delay permissão <seg>` / `delay esperando <seg>` | espera um pouco antes de avisar; cancela se você responder antes (0 a 60) |
+| `/ping quiet add --days weekdays --from 12:00 --to 13:00` | horário silencioso. `--days daily\|weekdays\|weekend\|mon,tue`; `--only error,permission` mantém esses tipos; `--off` esconde os avisos em vez de só tirar o som |
+| `/ping quiet list` / `quiet rm <n>` / `quiet clear` | lista / apaga um / apaga todos os horários silenciosos |
 
 **Lembretes**
 
 | Comando | O que faz |
 |---|---|
-| `/ping snooze 15m` | tempo do botão "Lembrar" |
-| `/ping escalation on\|off` | insiste quando você não responde |
-| `/ping escalation steps 0,5,15` | quando insistir: aviso agora, de novo em 5 min, celular em 15 min |
-| `/ping away <seg>` | parado ou bloqueado esse tempo conta como ausente: celular e webhook recebem o aviso |
-| `/ping remind 30m <texto>` / `reminders` / `reminders clear` | lembretes pessoais |
+| `/ping snooze <tempo>` | tempo do botão "Lembrar" no aviso (padrão 10 min) |
+| `/ping escalation on\|off` | insiste se você não responde: aviso agora, de novo aos 5 min, celular aos 15 min (permissão, esperando e erro) |
+| `/ping escalation steps 0,5,15` | muda esses minutos |
+| `/ping away <seg\|tempo>` | depois desse tempo sem mexer no PC (ou com a tela bloqueada) você conta como ausente, e o celular/webhook recebem os avisos (padrão 3 min) |
+| `/ping remind <tempo> <texto>` / `reminders` / `reminders clear` | seus próprios lembretes, ex.: `/ping remind 30m revisar o PR` |
 
 **Regras e modos**
 
 | Comando | O que faz |
 |---|---|
-| `/ping rules` / `rule rm <id>` | lista / apaga regras |
-| `/ping rule add --type error --contains deploy --phone --text "..."` | regra na mão; também `--project`, `--branch`, `--min 5m`, `--webhook`, `--voice`, `--sound`, `--urgent`, `--mute`, `--silent`, `--force` |
-| `/ping mode list` / `mode <nome>` / `mode off` / `mode rm <nome>` | modos com nome |
-| `/ping mode add reuniao --types permission:silent` | modo na mão; também `--sound`, `--phone` |
+| `/ping rules` | lista as regras |
+| `/ping rule rm <id ou palavras>` / `rule off <id>` / `rule on <id>` | apaga / pausa / retoma uma regra |
+| `/ping rule add --type error --contains deploy --phone --text "..."` | regra na mão. Quando: `--type`, `--project`, `--contains`, `--branch`, `--min 5m`. Então: `--phone`, `--webhook`, `--voice`, `--sound`, `--urgent`, `--mute`, `--silent`, `--force` (ignora os filtros) |
+| `/ping mode list` / `mode <nome>` / `mode off` / `mode rm <nome>` | lista / liga / desliga / apaga um modo |
+| `/ping mode add reuniao --types permission:silent` | modo na mão: tipos fora da lista não avisam com ele ligado; também `--sound`, `--phone` |
 
 **Celular e webhook**
 
 | Comando | O que faz |
 |---|---|
-| `/ping phone` | configura o celular: canal secreto, QR code e push de teste (instale o app ntfy antes) |
-| `/ping phone test` / `off` / `show` | push de teste / desliga o celular / mostra o QR code de novo |
+| `/ping phone` | configura o celular ([passos](#configurar-o-celular)) |
+| `/ping phone test` / `off` | manda um teste / desliga o celular |
+| `/ping phone show [--text]` | mostra o QR code de novo (`--text` imprime em texto no terminal) |
 | `/ping phone reset` | canal secreto novo (use se o antigo vazou) |
-| `/ping phone private on` | avisos no celular sem o nome do projeto |
-| `/ping phone details on` | o celular recebe também o trecho da resposta |
-| `/ping phone server <url>` | use seu próprio servidor ntfy em vez do ntfy.sh |
-| `/ping webhook <url>` / `webhook test\|off` | Slack, Teams ou Discord |
-| `/ping webhook details on` | o webhook recebe também o trecho da resposta |
+| `/ping phone private on\|off` | esconde o nome do projeto no celular |
+| `/ping phone details on\|off` | manda também o começo da resposta para o celular |
+| `/ping phone server <url>` | usa seu próprio servidor ntfy em vez do ntfy.sh |
+| `/ping webhook <url>` / `webhook test` / `webhook off` | Slack, Teams, Discord ou qualquer URL que aceite JSON |
+| `/ping webhook details on\|off` | manda também o começo da resposta para o webhook |
 
 **Visual e som**
 
 | Comando | O que faz |
 |---|---|
-| `/ping <tipo> sound <nome\|arquivo\|default\|none>` / `sounds` | som por tipo / toca todos os sons |
-| `/ping voice on\|off` | voz curta ("projeto terminou"), desligada por padrão |
-| `/ping voice list\|test\|auto\|<nome>` | lista as vozes locais, ouve uma amostra, escolha automática, escolhe uma (offline, sem voz na nuvem) |
-| `/ping privacy on\|off` | esconde o trecho da resposta em todo lugar |
-| `/ping snippet on\|off` | mostra o começo da resposta no aviso |
-| `/ping tray on\|off` / `tray hotkey Ctrl+Alt+P` | pato na bandeja / o atalho dele (Windows) |
-| `/ping lang pt-br\|en\|es` | idioma |
-| `/ping reset` | volta ao padrão (celular e regras também) |
+| `/ping <tipo> sound <nome\|arquivo\|padrao\|nenhum>` | som de um tipo: um som do sistema, um arquivo seu, o padrão ou nenhum |
+| `/ping sounds` | lista e toca os sons |
+| `/ping detail full\|short\|private` | o que o aviso mostra ([detalhes](#privacidade)) |
+| `/ping voice on\|off` | uma voz curta diz "projeto terminou" (desligada por padrão) |
+| `/ping voice list` / `voice test` / `voice auto` / `voice <nome>` | vê as vozes do seu computador / ouve uma / deixa o Ping escolher / escolhe uma |
+| `/ping tray on\|off` | Windows: o pato na bandeja. O selo conta os avisos esperando por você; clique para vê-los e abrir a sessão; botão direito para silenciar por 1 hora ou sair |
+| `/ping tray hotkey <teclas>` | Windows: o atalho para a sessão que espera há mais tempo (padrão `Ctrl+Alt+P`). Use Ctrl, Alt, Shift ou Win mais uma letra, número ou F1-F12, ex.: `Ctrl+Shift+F9` |
+| `/ping lang pt-br\|en\|es\|auto` | idioma (auto = o idioma do sistema) |
+| `/ping reset` | volta ao padrão (celular, webhook e regras também) |
 
 ## Regras e modos
 
-O que não for forma curta vai para o Claude, que transforma em regra, modo com nome ou horário silencioso e mostra o que mudou:
+Escreva o que você quer depois do `/ping`, em português, inglês ou espanhol. O Claude transforma em regra, modo ou horário silencioso, aplica e mostra o que mudou:
 
 ```
 /ping se o deploy falhar me manda no celular
@@ -163,16 +171,62 @@ O que não for forma curta vai para o Claude, que transforma em regra, modo com 
 /ping sem avisos das 12:00 às 13:00 em dias úteis
 ```
 
-Quem souber o canal do seu celular consegue ler seus avisos: não compartilhe, e use `/ping phone reset` se vazar. Celular e webhook só podem ser configurados na sua configuração pessoal, nunca por um projeto.
+`/ping rules` e `/ping mode list` mostram o que você tem. Um modo é um conjunto de ajustes com nome que você liga e desliga (`/ping mode reuniao`, `/ping mode off`).
 
-## Limitações
+## Configurar o celular
 
-- **Windows**: precisa do Git Bash (o Claude Code já exige o Git for Windows). Windows ARM roda a versão amd64 por emulação. Focar a aba exata é melhor esforço; senão, foca a janela. O `presentation` detecta tela cheia e o modo apresentação do Windows; compartilhar a tela num app de reunião sem tela cheia ainda não é detectado. O `dnd` lê o "Não perturbe" / Foco do Windows 11 (só prioridade e só alarmes contam como ligado); o `/ping doctor` mostra o que o Ping está lendo.
-- **macOS**: sem botões no aviso, sem detecção de "Não perturbe" e de apresentação. Ainda não testado em um Mac de verdade (só compilado e testado no CI).
-- **Linux**: precisa de um serviço de notificações (D-Bus). No Wayland, o "Abrir no ..." pode não trazer a janela para a frente.
-- O pato na bandeja e o atalho são só no Windows.
+O celular usa o [ntfy](https://ntfy.sh), um app gratuito de notificações.
+
+1. Instale o app **ntfy** no celular (Android ou iPhone).
+2. Rode `/ping phone`. O Ping cria um canal secreto e abre uma imagem de QR code no computador.
+3. Aponte a **câmera** do celular para o QR code. No Android, o app ntfy abre já inscrito no seu canal.
+4. Se não abrir (por exemplo no iPhone): abra o ntfy, toque em **+** e digite o tópico que o `/ping phone` mostrou.
+5. O Ping manda um aviso de teste. Chegou? Pronto.
+
+Observações:
+- Sem tela para mostrar a imagem (SSH, WSL sem `wslview`, Linux sem área de trabalho), o Ping mostra o caminho da imagem e o tópico. `/ping phone show --text` imprime o QR code em texto.
+- O celular não recebe todos os avisos. Ele recebe quando você está longe do PC, quando um aviso fica 15 minutos sem resposta ou quando uma regra manda.
+- Quem souber o tópico consegue ler seus avisos. Não compartilhe. `/ping phone reset` cria um novo.
+
+## Privacidade
+
+Nada sai do seu computador se você não ligar o celular ou o webhook. Não há conta nem telemetria.
+
+Quando ligados, o celular e o webhook recebem só o tipo do aviso, o nome do projeto e a hora. Eles recebem o começo da resposta só se você ligar `/ping phone details on` ou `/ping webhook details on`. A imagem do QR é um arquivo local e é apagada por `/ping phone off` e `/ping phone reset`.
+
+O `/ping detail` escolhe quanto o aviso mostra:
+
+| Nível | Na sua tela | Celular e webhook |
+|---|---|---|
+| `full` (padrão) | o começo da resposta do Claude | tipo, projeto, hora |
+| `short` | sem o texto da resposta | tipo, projeto, hora |
+| `private` | nenhum conteúdo: sem texto da resposta, motivo do erro nem nome do subagente | tipo e hora, com "uma sessão" no lugar do nome do projeto |
+
+Celular e webhook só podem ser configurados na sua configuração pessoal, nunca pela pasta de um projeto.
+
+## Sistemas
+
+O Ping roda no Windows, macOS e Linux. Foi testado na mão no Windows 11. macOS e Linux têm só testes automáticos.
+
+| Recurso | Windows | macOS | Linux |
+|---|---|---|---|
+| Avisos, sons, voz, lembretes, regras, celular, webhook | sim | sim | sim (precisa de um serviço de notificações) |
+| Botões no aviso ("Abrir no...", "Lembrar") | sim | não | se o seu serviço de notificações tiver |
+| Não perturbe | sim (Windows 11) | não | GNOME e KDE |
+| Apresentação / tela cheia | sim | não | não |
+| Pato na bandeja e atalho | sim | não | não |
+
+Mais detalhes:
+- **Windows** precisa do Git Bash (o Claude Code já precisa do Git for Windows). Windows ARM roda a versão x64. O Ping tenta focar a aba exata; se não conseguir, foca a janela. Compartilhar a tela num app de reunião só é detectado em tela cheia.
+- **Linux** no Wayland: o "Abrir no..." pode não trazer a janela para a frente.
 - Sem suporte a mods não há painel nem `/ping` puro: use `/ping:ping`, que responde pelo modelo.
+
+## Atualizar e desinstalar
+
+O Claude Code não atualiza sozinho plugins de marketplaces da comunidade. Ligue uma vez: `/plugin` > **Marketplaces** > `claude-ping` > **Enable auto-update**. Para atualizar na mão: `/plugin marketplace update claude-ping` e abra uma sessão nova.
+
+Para desinstalar: `/plugin uninstall ping@claude-ping` e `/plugin marketplace remove claude-ping`.
 
 ## Licença
 
-[MIT](LICENSE). Contribuições: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). Versões: [CHANGELOG.md](CHANGELOG.md).
+[MIT](LICENSE). Contribuições: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md). O que mudou em cada versão: [CHANGELOG.md](CHANGELOG.md).

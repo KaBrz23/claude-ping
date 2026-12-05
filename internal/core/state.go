@@ -205,6 +205,7 @@ type LogEntry struct {
 	Type    string `json:"type,omitempty"`
 	Result  string `json:"result"` // show|silent|hold|skip
 	Reason  string `json:"reason,omitempty"`
+	Rule    string `json:"rule,omitempty"` // id da regra que casou (show/silent/skip)
 	Ms      int64  `json:"ms,omitempty"`
 }
 

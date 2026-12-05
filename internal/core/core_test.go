@@ -10,8 +10,22 @@ import (
 
 func ev(name, nt string) Event {
 	e := Event{Name: name, NotifType: nt, SID: "s"}
+	if name == "SubagentStop" {
+		e.AgentType = "general-purpose"
+	}
 	e.Type = classify(&e)
 	return e
+}
+
+func TestInternalSubagentNeverNotifies(t *testing.T) {
+	in, ok := ParseEvent([]byte(`{"hook_event_name":"SubagentStop","session_id":"s","agent_id":"a1","agent_type":""}`))
+	if !ok || in.Type != "" {
+		t.Fatalf("subagente interno (agent_type vazio) não pode virar aviso: %+v", in)
+	}
+	us, ok := ParseEvent([]byte(`{"hook_event_name":"SubagentStop","session_id":"s","agent_id":"a2","agent_type":"general-purpose"}`))
+	if !ok || us.Type != TSubagent {
+		t.Fatalf("agent do usuário deve avisar: %+v", us)
+	}
 }
 
 func TestParseAndClassify(t *testing.T) {
@@ -335,5 +349,35 @@ func TestParseDurationOverflow(t *testing.T) {
 	}
 	if d, ok := ParseDuration("3650d"); !ok || d != 3650*24*time.Hour {
 		t.Errorf("3650d: %v %v", d, ok)
+	}
+}
+
+// Config antigo com privacy/snippet migra para o nível detail.
+func TestConfigDetailMigration(t *testing.T) {
+	cases := []struct{ json, want string }{
+		{`{"enabled":true}`, DetailFull},
+		{`{"snippet":true}`, DetailFull},
+		{`{"snippet":false}`, DetailShort},
+		{`{"privacy":true,"snippet":true}`, DetailPrivate},
+		{`{"privacy":true,"snippet":false}`, DetailPrivate},
+		{`{"privacy":false,"snippet":false}`, DetailShort},
+		{`{"detail":"short","privacy":true}`, DetailShort},
+		{`{"detail":"bogus","privacy":true}`, DetailPrivate},
+	}
+	for _, c := range cases {
+		t.Setenv("CLAUDE_PING_DIR", t.TempDir())
+		if err := os.WriteFile(ConfigPath(), []byte(c.json), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got := LoadConfig().Detail; got != c.want {
+			t.Errorf("%s -> %q, queria %q", c.json, got, c.want)
+		}
+	}
+	t.Setenv("CLAUDE_PING_DIR", t.TempDir())
+	if got := LoadConfig().Detail; got != DetailFull {
+		t.Errorf("sem arquivo: %q", got)
+	}
+	if NextDetail(DetailFull) != DetailShort || NextDetail(DetailShort) != DetailPrivate || NextDetail(DetailPrivate) != DetailFull {
+		t.Error("NextDetail")
 	}
 }

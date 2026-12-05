@@ -10,7 +10,7 @@ perguntas sobre o histórico, não age no Claude.
 ## 1. Avisos
 - 9 tipos: terminou, permissão, esperando, erro (ligados com som) · subagente, tarefa, negada, conector,
   compactando (desligados).
-- Conteúdo: projeto, branch do git, duração, trecho da última resposta (some no modo privacidade).
+- Conteúdo: projeto, branch do git, duração, trecho da última resposta (some no detail private).
 - Mascote numa pose/cor por tipo. Permissão e erro ficam na tela até serem vistos.
 - Botão "Abrir no <app>": VS Code, Cursor, Windows Terminal, Git Bash, PowerShell, cmd, JetBrains...
   Foca a aba exata quando der (Windows Terminal por título da aba; VS Code pela janela do projeto);
@@ -49,7 +49,7 @@ perguntas sobre o histórico, não age no Claude.
 ## 6. Canais
 - Tela (toast nativo), bandeja (pato com contador, anima quando há espera; clique lista as sessões),
   atalho global para a sessão que espera há mais tempo, terminal (OSC 9, para SSH).
-- **Celular (ntfy)**: `/ping phone` cria canal secreto aleatório (20+ caracteres), mostra QR no terminal,
+- **Celular (ntfy)**: `/ping phone` cria canal secreto aleatório (20+ caracteres), abre numa janela de imagem (PNG local `phone-qr.png`, 0600, apagado em `phone off`/`reset`; o QR em texto só sai em terminal de verdade) um QR com link `ntfy://` (a câmera abre o app ntfy já inscrito no Android; no iPhone e onde não abrir, digitar o tópico no app),
   manda push de teste. Padrão: só tipo + projeto + hora, sem trecho; só envia em ausência, escada ou
   regra. `phone private` (sem projeto), `phone details on`, `phone reset`, `phone server <url>`
   (servidor próprio), `phone off`. HTTPS, limite 3 s, falha em silêncio.
@@ -61,7 +61,7 @@ perguntas sobre o histórico, não age no Claude.
 - Núcleo único em Go, aviso em < 0,2 s (protótipo em scripts: ~16 s). Windows, Mac, Linux; CI nos 3.
 - Falha em silêncio (nunca atrapalha o Claude). Estado mínimo: só o pendente (lembretes, escada, lidos).
 - `/ping test` (um de cada tipo), `/ping doctor` (o que falta + por que um aviso não apareceu).
-- Idiomas pt / en / es. Modo privacidade.
+- Idiomas pt / en / es. Detalhe private.
 
 ## Fora do escopo
 Resumo do que foi feito (`resume`), perguntas sobre o histórico, responder pelo aviso, resumo do fim do

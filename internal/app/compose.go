@@ -63,11 +63,12 @@ type Composed struct {
 	Title, Body, Snippet string
 }
 
-// Compose monta título, corpo e trecho conforme o tipo, o idioma e a privacidade.
+// Compose monta título, corpo e trecho conforme o tipo, o idioma e o nível de detalhe.
 func Compose(lang string, cfg *core.Config, ev *core.Event, dur int) Composed {
 	t := ev.Type
 	c := Composed{Title: core.T(lang, "t."+t)}
-	priv := cfg.Privacy
+	priv := cfg.Detail == core.DetailPrivate
+	showSnip := cfg.Detail == core.DetailFull
 	switch t {
 	case core.TStop:
 		if dur >= 0 {
@@ -75,7 +76,7 @@ func Compose(lang string, cfg *core.Config, ev *core.Event, dur int) Composed {
 		} else {
 			c.Body = core.T(lang, "b.stop")
 		}
-		if cfg.Snippet && !priv {
+		if showSnip {
 			c.Snippet = core.Snippet(ev.Snippet, 140)
 		}
 	case core.TError:
@@ -91,7 +92,7 @@ func Compose(lang string, cfg *core.Config, ev *core.Event, dur int) Composed {
 		} else {
 			c.Body = core.T(lang, "b.subagent")
 		}
-		if cfg.Snippet && !priv {
+		if showSnip {
 			c.Snippet = core.Snippet(ev.Snippet, 120)
 		}
 	case core.TTask:

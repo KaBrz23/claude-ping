@@ -93,3 +93,22 @@ func TestQR(t *testing.T) {
 		t.Fatalf("%v %q", err, s)
 	}
 }
+
+func TestDeepLink(t *testing.T) {
+	cases := []struct{ server, display, want string }{
+		{"https://ntfy.sh", "Claude Code", "ntfy://ntfy.sh/tp?display=Claude%20Code"},
+		{"", "Ping", "ntfy://ntfy.sh/tp?display=Ping"},
+		{"https://ntfy.example.com:8443/pre/fix/", "Ping", "ntfy://ntfy.example.com:8443/pre/fix/tp?display=Ping"},
+		{"http://10.0.0.5:2586", "Ping", "ntfy://10.0.0.5:2586/tp?display=Ping&secure=false"},
+		{"https://ntfy.sh", "Ação & café", "ntfy://ntfy.sh/tp?display=A%C3%A7%C3%A3o%20%26%20caf%C3%A9"},
+		{"https://ntfy.sh", "", "ntfy://ntfy.sh/tp"},
+	}
+	for _, c := range cases {
+		if got := DeepLink(c.server, "tp", c.display); got != c.want {
+			t.Errorf("DeepLink(%q,%q) = %q, want %q", c.server, c.display, got, c.want)
+		}
+	}
+	if s, err := QRText(DeepLink("https://ntfy.sh", "ping-abcdefghijklmnopqrstuvwxyz", "Claude Code")); err != nil || s == "" {
+		t.Fatalf("QR do deep link: %v", err)
+	}
+}

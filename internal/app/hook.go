@@ -298,7 +298,7 @@ func removePending(sid, id string) {
 
 func logDecision(ev *core.Event, sess *core.Session, d core.Decision, start time.Time) {
 	core.AppendLog(core.LogEntry{At: time.Now().Format(time.RFC3339), SID: ev.SID, Project: sess.Project,
-		Event: ev.Name, Type: ev.Type, Result: d.Result, Reason: d.Reason, Ms: time.Since(start).Milliseconds()})
+		Event: ev.Name, Type: ev.Type, Result: d.Result, Reason: d.Reason, Rule: d.Rule, Ms: time.Since(start).Milliseconds()})
 }
 
 // waitCancelled espera `secs` e devolve true se o usuário respondeu (aviso apagado do estado
@@ -410,13 +410,13 @@ func burstMerge(cfg *core.Config, lang string, sess *core.Session, now time.Time
 // SendExternal manda o aviso para o celular/webhook respeitando privacidade. Falha em silêncio.
 func SendExternal(cfg *core.Config, lang string, sess *core.Session, t string, c Composed, urgent, phone, webhook, escalated bool) {
 	proj := sess.Project
-	if cfg.Phone.Private || cfg.Privacy {
+	if cfg.Phone.Private || cfg.Detail == core.DetailPrivate {
 		proj = core.T(lang, "phone.privacy")
 	}
 	when := time.Now().Format("15:04")
 	title := cfg.AppName() + " · " + c.Title
 	body := proj + " · " + when
-	if cfg.Phone.Details && !cfg.Privacy && c.Snippet != "" {
+	if cfg.Phone.Details && cfg.Detail != core.DetailPrivate && c.Snippet != "" {
 		body += "\n" + c.Snippet
 	}
 	prio := 3
@@ -432,11 +432,11 @@ func SendExternal(cfg *core.Config, lang string, sess *core.Session, t string, c
 	}
 	if webhook && cfg.Webhook.Enabled {
 		wb := sess.Project + " · " + when
-		if cfg.Webhook.Details && !cfg.Privacy && c.Snippet != "" {
+		if cfg.Webhook.Details && cfg.Detail != core.DetailPrivate && c.Snippet != "" {
 			wb += " · " + c.Snippet
 		}
 		whProj := sess.Project
-		if cfg.Privacy {
+		if cfg.Detail == core.DetailPrivate {
 			wb = core.T(lang, "phone.privacy") + " · " + when
 			whProj = core.T(lang, "phone.privacy") // o campo "project" do JSON genérico também vazava o nome
 		}

@@ -6,6 +6,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-04
+
+Windows was tested by hand. macOS and Linux were covered by automated tests only (CI on the three systems).
+
+### Added
+- `/ping detail full|short|private` chooses how much a notice shows: `full` = the start of the answer (default), `short` = no answer text, `private` = no content, and the phone/webhook get "a session" instead of the project name. It also accepts the panel words (`completo`, `curto`/`corto`, `privado`) and `/ping detalhe` / `/ping detalle`. The panel has a button that switches the level.
+- `/ping phone` opens the QR code as an image (`phone-qr.png`, a local file) in your image viewer. Point the phone camera at it: on Android the ntfy app opens already subscribed. The server and topic are always printed, so you can type them in the app (iPhone). Without a screen (SSH, WSL without `wslview`, Linux without a desktop) the image path and the topic are printed instead; `/ping phone show --text` prints the QR code as text. `phone off` and `phone reset` delete the image. `CLAUDE_PING_NOOPEN=1` never opens the viewer.
+- The panel and the mod's messages follow `/ping lang` (pt-br, en, es).
+- `/ping doctor` shows which rule decided a notice, and translates the reasons.
+- `/ping away` also accepts times like `90s` or `3m`.
+
+### Changed
+- `/ping snippet on|off` and `/ping privacy on|off` were replaced by `/ping detail`. Your old settings move over by themselves: `"privacy": true` becomes `private`, `"snippet": false` becomes `short`.
+- Clearer texts everywhere (help, README, panel, messages), the same words in the three languages. The type names show with accents (`permissão`); the old spelling still works.
+- `/ping` (status) shows sentences instead of raw values: "Insistence on: notice now, again at 5 min, phone at 15 min" instead of `[0 5 15] min (true)`, and on/off instead of true/false. `/ping escalation` prints the same sentence.
+- Rule and mode lists use translated type names and `≥ 5 min` instead of `≥ 5min 00s`. The per-type label for "no sound" is the same as in the panel (`sem som`, `no sound`, `sin sonido`).
+- Help and README: one line for `mute <time>`, `snooze <time>` and `remind <time>` (any time like `15m`, `1h`, `2h30m`; a bare number is minutes); `/ping tray on|off` and `/ping tray hotkey <keys>` explained separately; `/ping status` is no longer listed (it is the same as `/ping`, and still works).
+- An unknown type now lists the valid types.
+
+### Fixed
+- Wrong input is refused with the right format, instead of being ignored or saved as if it worked: `mute project|this <time>`, `snooze <time>`, `escalation steps` (nothing is saved unless every step is a number of minutes, like `0,5,15`), `escalation <word>`, `away`, `delay`, `tray hotkey` (a modifier plus a letter, digit or F1-F12; saved as e.g. `Ctrl+Shift+F9`), `tray <word>`, the phone/webhook on/off options, `mode add --types` (format `permission:silent,idle:off`) and `rule add --min`.
+- `/ping mode rm <name>` said "deleted" for a mode that does not exist.
+- Claude Code's internal subagents no longer cause a "subagent" notice.
+- A type with sound "none" showed "with sound" in the status and the panel; it now shows "no sound".
+- `/ping rules` printed an empty line for rules without text.
+- The panel and the mod's replies stayed in Portuguese whatever the language; the panel Test button failed in other languages.
+- The phone QR code could not be scanned in the VS Code panel (the text QR was distorted), and it opened a web page instead of the ntfy app.
+
 ## [0.1.5]
 
 ### Fixed
@@ -79,7 +107,8 @@ Initial release.
 - Windows, macOS (universal) and Linux (x86_64, aarch64) builds, CI on all three systems.
 - Everything that leaves the machine is opt-in, configured only in the personal config (never in project config); secrets are masked; no telemetry.
 
-[Unreleased]: https://github.com/KaBrz23/claude-ping/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/KaBrz23/claude-ping/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/KaBrz23/claude-ping/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/KaBrz23/claude-ping/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/KaBrz23/claude-ping/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/KaBrz23/claude-ping/compare/v0.1.2...v0.1.3

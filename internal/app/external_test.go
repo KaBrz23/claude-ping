@@ -87,14 +87,14 @@ func TestSendExternalWebhookAndPhoneContent(t *testing.T) {
 	}
 
 	// privacidade: nem o campo "project" do JSON genérico pode ter o nome (vazava antes)
-	cfg.Privacy = true
+	cfg.Detail = core.DetailPrivate
 	SendExternal(cfg, "en", &extSess, core.TStop, extComp, false, false, true, false)
 	if strings.Contains(l.raw(t), "cliente-secreto") || strings.Contains(l.raw(t), "trecho confidencial") {
-		t.Fatalf("modo privacidade vazou o projeto ou o trecho no webhook: %s", l.raw(t))
+		t.Fatalf("detail private vazou o projeto ou o trecho no webhook: %s", l.raw(t))
 	}
 
 	// celular: padrão sem trecho; private tira o projeto; details traz o trecho (mas não com privacidade)
-	cfg.Privacy = false
+	cfg.Detail = core.DetailFull
 	n := l.count()
 	SendExternal(cfg, "en", &extSess, core.TStop, extComp, false, true, false, false)
 	if l.count() != n+1 {
@@ -114,10 +114,10 @@ func TestSendExternalWebhookAndPhoneContent(t *testing.T) {
 	if !strings.Contains(l.raw(t), "trecho confidencial") {
 		t.Fatalf("phone details on deveria trazer o trecho: %s", l.raw(t))
 	}
-	cfg.Privacy = true
+	cfg.Detail = core.DetailPrivate
 	SendExternal(cfg, "en", &extSess, core.TStop, extComp, false, true, false, false)
 	if strings.Contains(l.raw(t), "trecho confidencial") || strings.Contains(l.raw(t), "cliente-secreto") {
-		t.Fatalf("privacidade vale mais que details: %s", l.raw(t))
+		t.Fatalf("detail private vale mais que details: %s", l.raw(t))
 	}
 }
 
