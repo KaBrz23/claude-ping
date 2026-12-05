@@ -97,6 +97,11 @@ jobs:
       - name: GUI harness
         run: bash scripts/linux-gui/run.sh "$RUNNER_TEMP/linux-gui-out"
 
+      # o contêiner roda como root e o Ping grava a config com 0600: libera a leitura para o upload
+      - name: make outputs readable
+        if: always()
+        run: sudo chmod -R a+rX "$RUNNER_TEMP/linux-gui-out" || true
+
       - name: upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
