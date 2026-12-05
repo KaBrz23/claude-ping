@@ -43,6 +43,12 @@ jobs:
           sudo apt-get install -y -qq dbus
           dbus-run-session -- go test -count=1 -run 'DBus' -v ./internal/sys/
 
+      - name: real macOS checks (pmset presentation, osascript sound)
+        if: runner.os == 'macOS'
+        env:
+          PING_REAL_MACOS: "1"
+        run: go test -count=1 -run 'RealMacOS' -v ./internal/sys/
+
       - name: build
         run: |
           ext=""

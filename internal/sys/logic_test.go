@@ -97,6 +97,22 @@ func TestNotifierArgs(t *testing.T) {
 	}
 }
 
+func TestMacSoundInsideNotification(t *testing.T) {
+	tt := Toast{Title: "T", Body: "b", Sound: "Glass"}
+	if got := notifierArgs("A", tt, "", "com.apple.Terminal", false); !reflect.DeepEqual(got[len(got)-2:], []string{"-sound", "Glass"}) {
+		t.Errorf("terminal-notifier sem -sound: %q", got)
+	}
+	if s := osascriptNotification("A", tt); !strings.HasSuffix(s, `sound name "Glass"`) {
+		t.Errorf("osascript sem sound name: %s", s)
+	}
+	// arquivo próprio e Silent: nada no aviso (o arquivo toca por afplay, fora do Foco)
+	for _, x := range []Toast{{Title: "T", Sound: "/a/b.aiff"}, {Title: "T", Sound: "Glass", Silent: true}} {
+		if strings.Contains(strings.Join(notifierArgs("A", x, "", "b", false), " "), "-sound") || strings.Contains(osascriptNotification("A", x), "sound name") {
+			t.Errorf("som não deveria ir no aviso: %+v", x)
+		}
+	}
+}
+
 func TestGroupIDAndList(t *testing.T) {
 	if groupID("", "") != "" || groupID("g", "") != "" || groupID("", "t") != "t" || groupID("g", "t") != "g.t" {
 		t.Error("groupID")

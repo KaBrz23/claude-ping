@@ -8,7 +8,11 @@ package sys
 //   - Botões do aviso não existem (terminal-notifier só faz um clique no corpo, que roda
 //     `claude-ping uri <Launch>`; o osascript não clica em nada).
 //   - "Fica na tela até ser visto" (Urgent) depende do estilo "Alertas" nos Ajustes do sistema.
-//   - Modo apresentação e Não Perturbe (Foco) não são detectados (devolvem false).
+//   - Foco / Não Perturbe: o som por nome vai DENTRO do aviso (terminal-notifier -sound,
+//     osascript "sound name"), então o macOS o silencia sozinho no Foco. Som de arquivo próprio
+//     (afplay) e voz (`say`) tocam por fora e ignoram o Foco; não há leitura confiável e sem
+//     permissão do Foco (Assertions.json exige Acesso Total ao Disco), por isso quiet fica false.
+//   - Modo apresentação: `pmset -g assertions` (ver pmset.go).
 //   - Foco na aba exata não existe; Focus ativa o app (open -b).
 
 import (
@@ -173,8 +177,15 @@ func Locked() bool {
 	return strings.Contains(out, `"IOConsoleLocked" = Yes`)
 }
 
-// UserState: apresentação e Não Perturbe não têm API simples e estável no macOS; devolve false, false.
-func UserState() (presentation, quiet bool) { return false, false }
+// UserState: apresentação por `pmset -g assertions` (300 ms no máximo; erro = false).
+// Não Perturbe não é lido (o macOS já esconde o aviso e o som que vai nele): quiet = false.
+func UserState() (presentation, quiet bool) {
+	out, err := run(300*time.Millisecond, "pmset", "-g", "assertions")
+	if err != nil {
+		return false, false
+	}
+	return presentationFromPmset(out), false
+}
 
 // Voices lista as vozes instaladas (`say -v ?`).
 func Voices() []Voice {

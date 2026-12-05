@@ -730,6 +730,14 @@ func (c *CLI) doctor() {
 	pres, quiet := sys.UserState()
 	fmt.Fprintf(c.Out, "%s: %s=%v %s=%v%s · %s=%ds · %s=%v\n", L(c.Lang, "Agora", "Now", "Ahora"),
 		L(c.Lang, "apresentação", "presentation", "presentación"), pres, "DND", quiet, c.dndDetail(), L(c.Lang, "parado", "idle", "inactivo"), sys.UserIdleSecs(), L(c.Lang, "bloqueado", "locked", "bloqueado"), sys.Locked())
+	if sys.GOOS == "darwin" {
+		if sys.TerminalNotifierInstalled() {
+			fmt.Fprintln(c.Out, "terminal-notifier: OK "+L(c.Lang, "(clique no aviso foca a janela)", "(clicking a notice focuses the window)", "(el clic en el aviso enfoca la ventana)"))
+		} else {
+			fmt.Fprintln(c.Out, "terminal-notifier: "+L(c.Lang, "FALTA: sem ele o clique no aviso não foca a janela. Instale com: brew install terminal-notifier", "MISSING: without it clicking a notice does not focus the window. Install with: brew install terminal-notifier", "FALTA: sin él el clic en el aviso no enfoca la ventana. Instálalo con: brew install terminal-notifier"))
+		}
+		fmt.Fprintln(c.Out, L(c.Lang, "Botões no aviso: indisponíveis no macOS (exigem um app assinado). O Foco/Não Perturbe é respeitado pelo macOS no aviso e no som por nome; som de arquivo próprio e voz ignoram o Foco.", "Notice buttons: unavailable on macOS (they need a signed app). Focus/Do Not Disturb is honored by macOS for the notice and named sounds; custom sound files and voice ignore Focus.", "Botones en el aviso: no disponibles en macOS (exigen una app firmada). macOS respeta Foco/No molestar en el aviso y el sonido por nombre; los archivos de sonido propios y la voz ignoran el Foco."))
+	}
 	if c.Cfg.Phone.Enabled {
 		fmt.Fprintf(c.Out, "%s: ntfy %s %s\n", L(c.Lang, "Celular", "Phone", "Celular"), c.Cfg.Phone.Server, core.MaskSecret(c.Cfg.Phone.Topic))
 	}
