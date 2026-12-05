@@ -18,8 +18,8 @@ func TestValidWindowDarwin(t *testing.T) {
 }
 
 func TestDarwinUserStateBestEffort(t *testing.T) {
-	if p, q := UserState(); p || q {
-		t.Error("macOS devolve false, false (não detecta)")
+	if _, q := UserState(); q {
+		t.Error("macOS não lê o Não Perturbe: quiet é sempre false")
 	}
 	if Focus(core.Window{}) {
 		t.Error("Focus sem bundle deve falhar")
