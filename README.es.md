@@ -20,7 +20,7 @@
 - **Callado cuando debe.** Nada cuando ya estás mirando, en respuestas cortas, en No molestar o en presentaciones. Permiso y error siempre avisan.
 - **Un clic te lleva a la sesión correcta.** VS Code, Windows Terminal, JetBrains, Git Bash, PowerShell.
 - **Insiste cuando estás lejos.** Otra vez en pantalla, luego en el celular (ntfy, configurado con un código QR) o en Slack, Teams o Discord.
-- **Pequeño y privado.** Un solo programa, sin dependencias, sin cuenta, sin telemetría. En Windows, un patito en la bandeja muestra lo que está esperando.
+- **Pequeño y privado.** Un solo programa, sin dependencias, sin cuenta, sin telemetría. Un patito en la bandeja muestra lo que está esperando (Windows y Linux).
 
 ## Qué es
 
@@ -32,7 +32,7 @@ Ping te avisa cuando Claude Code te necesita. Puedes hacer otra cosa y dejar de 
 - **Celular y chat (opcional)**: envía los avisos al celular (app ntfy) o a Slack, Teams o Discord. Apagado hasta que lo configures.
 - **Reglas con tus palabras**: `/ping si el deploy falla, mándamelo al celular`.
 - **Panel**: `/ping` solo abre un panel con botones.
-- **Patito en la bandeja** (solo Windows): muestra cuántos avisos te esperan. **Ctrl+Alt+P** va a la sesión que espera hace más tiempo.
+- **Patito en la bandeja** (Windows y Linux): muestra cuántos avisos te esperan. En Windows, **Ctrl+Alt+P** va a la sesión que espera hace más tiempo.
 
 Un programa pequeño, unos 100 ms por aviso. Sin cuenta, sin telemetría.
 
@@ -165,7 +165,7 @@ Los nombres en inglés y portugués (`done`, `permission`, `terminou`, `permiss�
 | `/ping detail full\|short\|private` | qué muestra el aviso ([detalles](#privacidad)) |
 | `/ping voice on\|off` | una voz corta dice "proyecto terminó" (apagada por defecto) |
 | `/ping voice list` / `voice test` / `voice auto` / `voice <nombre>` | ve las voces de tu computadora / oye una / deja que Ping elija / elige una |
-| `/ping tray on\|off` | Windows: el patito en la bandeja. Su insignia cuenta los avisos que te esperan; clic para verlos y abrir la sesión; clic derecho para silenciar 1 hora o salir |
+| `/ping tray on\|off` | Windows y Linux: el patito en la bandeja. Su insignia cuenta los avisos que te esperan; clic para verlos y abrir la sesión (en Linux, el clic izquierdo abre la sesión que espera hace más tiempo); clic derecho para silenciar 1 hora o salir |
 | `/ping tray hotkey <teclas>` | Windows: el atajo a la sesión que espera hace más tiempo (por defecto `Ctrl+Alt+P`). Usa Ctrl, Alt, Shift o Win más una letra, número o F1-F12, ej.: `Ctrl+Shift+F9` |
 | `/ping lang pt-br\|en\|es\|auto` | idioma (auto = el idioma del sistema) |
 | `/ping reset` | vuelve a los valores por defecto (celular, webhook y reglas también) |
@@ -216,18 +216,19 @@ El celular y el webhook solo se pueden configurar en tu configuración personal,
 
 ## Sistemas
 
-Ping funciona en Windows, macOS y Linux. Se probó a mano en Windows 11. macOS y Linux solo tienen pruebas automáticas.
+Ping funciona en Windows, macOS y Linux. Se probó a mano en Windows 11. Linux se prueba en una sesión de escritorio real dentro de Docker (panel Xfce, dunst) en cada cambio. macOS se verifica en Macs reales en GitHub Actions (detección de presentación, comando de notificación); el aviso en sí y el clic sobre él aún no se probaron a mano en un Mac.
 
 | Función | Windows | macOS | Linux |
 |---|---|---|---|
 | Avisos, sonidos, voz, recordatorios, reglas, celular, webhook | sí | sí | sí (necesita un servicio de notificaciones) |
-| Botones en el aviso ("Abrir en...", "Recordar") | sí | no | si tu servicio de notificaciones los admite |
-| No molestar | sí (Windows 11) | no | GNOME y KDE |
-| Presentación / pantalla completa | sí | no | no |
-| Patito en la bandeja y atajo | sí | no | no |
+| Botones en el aviso ("Abrir en...", "Recordar") | sí | no (hacer clic en el aviso abre la sesión si `terminal-notifier` está instalado: `brew install terminal-notifier`; `/ping doctor` te avisa) | si tu servicio de notificaciones los admite |
+| No molestar | sí (Windows 11) | sí, lo maneja el Foco de macOS (los archivos de sonido propios y la voz aún suenan) | GNOME y KDE |
+| Presentación / pantalla completa | sí | sí (Keynote, PowerPoint, Zoom, Teams, FaceTime, video en el navegador... con `pmset`) | sí (apps que mantienen la pantalla encendida, o una ventana a pantalla completa en X11; tu propia terminal a pantalla completa no cuenta) |
+| Patito en la bandeja | sí (más el atajo Ctrl+Alt+P) | no | sí en KDE, Xfce, Cinnamon, MATE, LXQt y waybar; GNOME necesita la extensión AppIndicator. Sin atajo: el clic izquierdo abre la sesión que espera hace más tiempo |
 
 Más detalles:
 - **Windows** necesita Git Bash (Claude Code ya necesita Git for Windows). Windows ARM ejecuta la versión x64. Ping intenta enfocar la pestaña exacta; si no puede, enfoca la ventana. Compartir la pantalla en una app de reuniones solo se detecta en pantalla completa.
+- **Linux**: para detectar pantalla completa en X11, instala `xprop` (paquete `x11-utils`); es opcional.
 - **Linux** con Wayland: "Abrir en..." puede no traer la ventana al frente.
 - Sin soporte de mods no hay panel ni `/ping` solo: usa `/ping:ping`, que responde a través del modelo.
 

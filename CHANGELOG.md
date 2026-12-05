@@ -6,6 +6,23 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-05
+
+Windows was tested by hand. Linux is now tested in a real desktop session inside Docker. macOS is checked on real Macs in CI; the notice itself is not yet tested by hand on a Mac.
+
+### Added
+- Linux: the tray duck (works on KDE, Xfce, Cinnamon, MATE, LXQt and waybar; GNOME needs the AppIndicator extension). Left click opens the session that has waited longest.
+- Linux: presentation detection. No notice while an app keeps the screen awake (video, calls) or a full-screen window is open on X11. `xprop` (package `x11-utils`) is optional and improves full-screen detection.
+- macOS: presentation detection (Keynote, PowerPoint, Zoom, Teams, FaceTime, video in the browser...).
+- macOS: Focus is respected. The sound now plays inside the notice, so macOS silences it in Focus.
+- `/ping doctor` on macOS checks whether `terminal-notifier` is installed (needed to open the session by clicking the notice).
+- Linux GUI tests in Docker (Xvfb, dunst, Xfce panel) and a `linux-gui` CI job.
+- Real-macOS checks in CI (presentation via `pmset`, sound command).
+
+### Changed
+- The tray duck is on by default on Linux too, as on Windows.
+- `/ping tray` help and the Platforms section of the README say what works on each system.
+
 ## [0.1.6] - 2026-12-04
 
 Windows was tested by hand. macOS and Linux were covered by automated tests only (CI on the three systems).
@@ -107,7 +124,8 @@ Initial release.
 - Windows, macOS (universal) and Linux (x86_64, aarch64) builds, CI on all three systems.
 - Everything that leaves the machine is opt-in, configured only in the personal config (never in project config); secrets are masked; no telemetry.
 
-[Unreleased]: https://github.com/KaBrz23/claude-ping/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/KaBrz23/claude-ping/compare/v0.1.7...HEAD
+[0.1.7]: https://github.com/KaBrz23/claude-ping/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/KaBrz23/claude-ping/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/KaBrz23/claude-ping/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/KaBrz23/claude-ping/compare/v0.1.3...v0.1.4

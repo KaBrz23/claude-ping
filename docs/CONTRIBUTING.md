@@ -65,9 +65,28 @@ bash scripts/e2e-dryrun.sh [path-to-binary]
 It builds (or uses the given binary), feeds hook events through stdin and checks the decision output and
 `log.jsonl`. Nothing is shown on screen and nothing leaves the machine. CI runs it on Windows, macOS and Linux.
 
+### Linux GUI test (Docker)
+
+```bash
+bash scripts/linux-gui/run.sh [output-dir]
+```
+
+Needs only `docker` (works in Git Bash, macOS and Linux). It builds an image with a real desktop session
+(Xvfb, D-Bus, openbox, xfce4-panel, dunst), then runs `scripts/linux-gui/scenarios.sh`: a notice in dunst,
+presentation detection (full-screen window and sleep inhibitor) and the StatusNotifier tray duck. Screenshots and
+logs go to `linux-gui-out/` (or the given folder); the exit code is non-zero if a scenario fails.
+
+### CI extras
+
+- The `linux-gui` job runs the same harness on every push and uploads the screenshots as the
+  `linux-gui-screenshots` artifact.
+- The D-Bus tests (`internal/sys`, `internal/sni`, `internal/host`) run under `dbus-run-session` on Linux.
+- On the macOS runner, a "real macOS checks" step runs `go test -run RealMacOS ./internal/sys/` with
+  `PING_REAL_MACOS=1`: it calls the real `pmset` for presentation detection and the sound command.
+
 ### Things only a person can check
 
-Toasts and sounds on a real screen, the tray duck and Ctrl+Alt+P, Do Not Disturb on, screen sharing, and
+Toasts and sounds on a real screen (above all on a Mac: the notice and the click on it), the Windows tray duck and Ctrl+Alt+P, Do Not Disturb on, screen sharing, and
 the ntfy app on a phone. `scripts/host-test.ps1` opens each Windows terminal and sends one notice from it.
 
 ## Adding or changing a command

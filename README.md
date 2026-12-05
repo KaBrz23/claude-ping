@@ -20,7 +20,7 @@
 - **Quiet when it should be.** Nothing when you are already looking, for short answers, in Do Not Disturb or presentations. Permission and errors always get through.
 - **One click to the exact session.** VS Code, Windows Terminal, JetBrains, Git Bash, PowerShell.
 - **Insists when you are away.** Again on screen, then on your phone (ntfy, set up with a QR code) or in Slack, Teams or Discord.
-- **Small and private.** One program, no dependencies, no account, no telemetry. On Windows, a tray duck shows what is waiting.
+- **Small and private.** One program, no dependencies, no account, no telemetry. A tray duck shows what is waiting (Windows and Linux).
 
 ## What it is
 
@@ -32,7 +32,7 @@ Ping tells you when Claude Code needs you. You can work on something else and st
 - **Phone and chat (optional)**: sends notices to your phone (ntfy app) or to Slack, Teams or Discord. Off until you set it up.
 - **Rules in your own words**: `/ping if the deploy fails, send it to my phone`.
 - **Panel**: `/ping` alone opens a panel with buttons.
-- **Tray duck** (Windows only): shows how many notices are waiting for you. **Ctrl+Alt+P** jumps to the session that has waited longest.
+- **Tray duck** (Windows and Linux): shows how many notices are waiting for you. On Windows, **Ctrl+Alt+P** jumps to the session that has waited longest.
 
 One small program, about 100 ms per notice. No account, no telemetry.
 
@@ -165,7 +165,7 @@ The Portuguese and Spanish names (`terminou`, `permissão`, `terminó`, `permiso
 | `/ping detail full\|short\|private` | what the notice shows ([details](#privacy)) |
 | `/ping voice on\|off` | a short voice says "project done" (off by default) |
 | `/ping voice list` / `voice test` / `voice auto` / `voice <name>` | see the voices on your computer / hear one / let Ping choose / choose one |
-| `/ping tray on\|off` | Windows: the duck in the tray. Its badge counts the notices waiting for you; click to see them and open the session; right click to mute for 1 hour or quit |
+| `/ping tray on\|off` | Windows and Linux: the duck in the tray. Its badge counts the notices waiting for you; click to see them and open the session (on Linux, left click opens the session waiting longest); right click to mute for 1 hour or quit |
 | `/ping tray hotkey <keys>` | Windows: the hotkey to the session that has waited longest (default `Ctrl+Alt+P`). Use Ctrl, Alt, Shift or Win plus a letter, digit or F1-F12, e.g. `Ctrl+Shift+F9` |
 | `/ping lang pt-br\|en\|es\|auto` | language (auto = the system language) |
 | `/ping reset` | back to defaults (phone, webhook and rules too) |
@@ -216,18 +216,19 @@ The phone and webhook can only be set in your personal settings, never by a proj
 
 ## Platforms
 
-Ping runs on Windows, macOS and Linux. It was tested by hand on Windows 11. macOS and Linux are covered by automated tests only.
+Ping runs on Windows, macOS and Linux. It was tested by hand on Windows 11. Linux is tested in a real desktop session inside Docker (Xfce panel, dunst) on every change. macOS is checked on real Macs in GitHub Actions (presentation detection, notification command); the notice itself and clicking it are not yet tested by hand on a Mac.
 
 | Feature | Windows | macOS | Linux |
 |---|---|---|---|
 | Notices, sounds, voice, reminders, rules, phone, webhook | yes | yes | yes (needs a notification service) |
-| Buttons on the notice ("Open in...", "Remind me") | yes | no | if your notification service supports them |
-| Do Not Disturb | yes (Windows 11) | no | GNOME and KDE |
-| Presentation / full screen | yes | no | no |
-| Tray duck and hotkey | yes | no | no |
+| Buttons on the notice ("Open in...", "Remind me") | yes | no (clicking the notice opens the session if `terminal-notifier` is installed: `brew install terminal-notifier`; `/ping doctor` tells you) | if your notification service supports them |
+| Do Not Disturb | yes (Windows 11) | yes, handled by macOS Focus (custom sound files and voice still play) | GNOME and KDE |
+| Presentation / full screen | yes | yes (Keynote, PowerPoint, Zoom, Teams, FaceTime, video in the browser... via `pmset`) | yes (apps that keep the screen awake, or a full-screen window on X11; your own terminal in full screen does not count) |
+| Tray duck | yes (plus the Ctrl+Alt+P hotkey) | no | yes on KDE, Xfce, Cinnamon, MATE, LXQt and waybar; GNOME needs the AppIndicator extension. No hotkey: left click opens the session waiting longest |
 
 More details:
 - **Windows** needs Git Bash (Claude Code already needs Git for Windows). Windows on ARM runs the x64 build. Ping tries to focus the exact tab; if it cannot, it focuses the window. Sharing your screen in a call app is detected only in full screen.
+- **Linux**: for full-screen detection on X11, install `xprop` (package `x11-utils`); it is optional.
 - **Linux** on Wayland: "Open in..." may not bring the window to the front.
 - Without mod support there is no panel and no plain `/ping`: use `/ping:ping`, which answers through the model.
 
