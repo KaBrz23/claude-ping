@@ -80,6 +80,14 @@ func describeRule(lang string, r core.Rule) string {
 	}
 	d := r.Do
 	for _, ch := range d.Channels {
+		switch ch {
+		case "phone":
+			ch = L(lang, "celular", "phone", "celular")
+		case "voice":
+			ch = L(lang, "voz", "voice", "voz")
+		case "screen":
+			ch = L(lang, "tela", "screen", "pantalla")
+		}
 		do = append(do, ch)
 	}
 	if d.Sound != "" {

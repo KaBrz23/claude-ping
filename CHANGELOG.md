@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-07
+
+### Added
+- `mute`, `mute this`, `mute project`, `snooze` and `remind` accept clock times as well as durations: `until 6pm`, `até 18h`, `hasta las 18`, `18:30`, `until tomorrow` / `até amanhã` / `hasta mañana` (tomorrow 09:00), `tomorrow 8am`, `até o almoço`. The confirmation says the resulting time (for example "tomorrow 09:00") so you can change it.
+- Free-text `/ping`: when the model has to ask something, the reply now ends with how to answer (`/ping <your full answer>`).
+
+### Fixed
+- Free-text `/ping` no longer asks "which project?" for "silencia esse projeto": "this/esse/este/aqui/here" now means the current project (`mute this 2h`, `off this`). It prefers sensible defaults over questions.
+- Rule summaries show the channel names (phone, voice, screen) in Portuguese and Spanish.
+
 ## [0.1.7] - 2026-12-05
 
 Windows was tested by hand. Linux is now tested in a real desktop session inside Docker. macOS is checked on real Macs in CI; the notice itself is not yet tested by hand on a Mac.
@@ -124,7 +134,8 @@ Initial release.
 - Windows, macOS (universal) and Linux (x86_64, aarch64) builds, CI on all three systems.
 - Everything that leaves the machine is opt-in, configured only in the personal config (never in project config); secrets are masked; no telemetry.
 
-[Unreleased]: https://github.com/KaBrz23/claude-ping/compare/v0.1.7...HEAD
+[Unreleased]: https://github.com/KaBrz23/claude-ping/compare/v0.1.8...HEAD
+[0.1.8]: https://github.com/KaBrz23/claude-ping/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/KaBrz23/claude-ping/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/KaBrz23/claude-ping/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/KaBrz23/claude-ping/compare/v0.1.4...v0.1.5

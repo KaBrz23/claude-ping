@@ -69,7 +69,7 @@ Si `/ping` no aparece, tu versión de Claude Code no admite mods: usa `/ping:pin
 |---|---|
 | `/ping` | estado y panel |
 | `/ping test` | un aviso de cada tipo |
-| `/ping mute <tiempo>` / `unmute` | sin sonido por un tiempo, ej.: `15m`, `1h`, `2h30m` (un número solo = minutos) |
+| `/ping mute <tiempo>` / `unmute` | sin sonido por un tiempo, ej.: `15m`, `1h`, `2h30m`, `hasta las 18`, `hasta mañana` (09:00); un número solo = minutos |
 | `/ping on` / `off` | activa / desactiva todos los avisos |
 | `/ping <tipo> on\|silent\|off` | un tipo con sonido / sin sonido / apagado, ej.: `/ping terminó silent` |
 | `/ping only here` / `all` | solo el proyecto en que estás / vuelve a todo |

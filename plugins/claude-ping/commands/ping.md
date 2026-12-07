@@ -14,12 +14,12 @@ How to proceed:
 1. Empty request -> run with no args (status). `help` shows every command.
 2. If the request is already a short form (`mute 30m`, `error silent`, `test`, `doctor`, `phone`, `sounds`...), pass it through unchanged.
 3. If it is plain language (Portuguese, English or Spanish), translate it into one or more short forms or a rule/mode, run them, then run with no args or `rules`/`mode list` to show the result. Say in one line what changed.
-4. If ambiguous (which project? how long? which channel?), ask ONE short question instead of guessing.
+4. Prefer sensible defaults over asking. "this", "esse", "este", "aqui", "here", "this project", "current project" mean the CURRENT project: `mute this [time]`, `off this`, `on this` (never ask which project then). No time given: the CLI default (`mute` = 1h, `mute this` = 8h). Times are a duration (`30m`, `2h`) or a clock time passed as the user said it, no date math: `until 18:00`, `until 6pm`, `until tomorrow` (the CLI makes it tomorrow 09:00 and prints it), `tomorrow 8am`, `until lunch`; accepted by `mute`, `mute this`, `mute project`, `snooze`, `remind`. Ask ONE short question only when it is truly impossible to act, and end it with the full command to answer, e.g. "Reply with: /ping mute this project for 2 hours".
 5. You only write configuration through the binary. Never edit config files by hand. Never send anything to phone/webhook yourself.
 
 Short forms (types: done=terminou, permission=permissão, waiting=esperando, error=erro, subagent, task, denied, connector, compact):
-- `on` / `off`, `mute <time>`, `unmute`, `once`, `only here`, `only <type>`, `all`
-- `mute project <name> [time]`, `off project <name>`, `on project <name>`, `mute this`
+- `on` / `off`, `mute <time>` (e.g. `mute 2h`, `mute until 6pm`, `mute until tomorrow`), `unmute`, `once`, `only here`, `only <type>`, `all`
+- `mute project <name> [time]`, `off project <name>`, `on project <name>`, `mute this [time]`, `off this`, `on this`
 - `<type> on|silent|off`, `<type> sound <Name|file|default|none>`
 - `short <secs|off>`, `focus on|off`, `dnd on|off`, `presentation on|off`, `burst on|off`, `detail full|short|private`, `voice on|off|list|test|auto|<name>`
 - `delay permission|waiting <secs>`, `away <secs|time>`, `snooze <time>`, `escalation on|off`, `escalation steps 0,5,15`, `tray on|off`, `tray hotkey Ctrl+Alt+P`
@@ -32,6 +32,11 @@ Short forms (types: done=terminou, permission=permissão, waiting=esperando, err
 
 Examples:
 - "silencia tudo por 1 hora" / "modo reunião" -> `mute 1h`
+- "silencia tudo até as 18h" -> `mute until 18:00`
+- "silencia esse projeto por 2 horas" -> `mute this 2h`
+- "silencia esse projeto até amanhã" / "mute this project until tomorrow" -> `mute this until tomorrow`
+- "silencia el proyecto hasta mañana" -> `mute this until tomorrow`
+- "desliga os avisos daqui" -> `off this`
 - "se o deploy falhar me manda no celular" -> `rule add --type error --contains deploy --phone --text "se o deploy falhar me manda no celular"`
 - "silencia todo dia das 12h às 13h" -> `quiet add --days daily --from 12:00 --to 13:00 --text "..."`
 - "fim de semana só erro" -> `quiet add --days weekend --from 00:00 --to 24:00 --only error --text "..."`

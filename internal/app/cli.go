@@ -215,9 +215,11 @@ func (c *CLI) Run(args []string) int {
 		c.escalation(rest)
 	case "snooze", "adiar":
 		if len(rest) > 0 {
-			d, ok := core.ParseDuration(strings.Join(rest, " "))
+			now := time.Now()
+			u, ok := core.ParseUntil(strings.Join(rest, " "), now)
+			d := u.Sub(now)
 			if !ok || d < time.Minute {
-				c.say("Tempo inválido: %s. Use 10m, 15m, 1h... (no mínimo 1m)", "Invalid time: %s. Use 10m, 15m, 1h... (at least 1m)", "Tiempo inválido: %s. Usa 10m, 15m, 1h... (mínimo 1m)", strings.Join(rest, " "))
+				c.say("Tempo inválido: %s. Use 10m, 15m, 1h, até 18h... (no mínimo 1m)", "Invalid time: %s. Use 10m, 15m, 1h, until 6pm... (at least 1m)", "Tiempo inválido: %s. Usa 10m, 15m, 1h, hasta las 18... (mínimo 1m)", strings.Join(rest, " "))
 				return 1
 			}
 			c.Cfg.SnoozeMin = int(d.Minutes())
@@ -498,15 +500,15 @@ func (c *CLI) mute(args []string) {
 		c.say("Som de volta.", "Sound is back.", "Sonido de vuelta.")
 		return
 	}
-	d, ok := core.ParseDuration(strings.Join(args, " "))
+	now := time.Now()
+	until, ok := core.ParseUntil(strings.Join(args, " "), now)
 	if !ok {
-		c.say("Duração inválida: use 30m, 1h, 2h...", "Invalid duration: use 30m, 1h, 2h...", "Duración inválida: usa 30m, 1h, 2h...")
+		c.say("Duração inválida: use 30m, 1h, 2h, até 18h, até amanhã...", "Invalid duration: use 30m, 1h, 2h, until 6pm, until tomorrow...", "Duración inválida: usa 30m, 1h, 2h, hasta las 18, hasta mañana...")
 		return
 	}
-	until := time.Now().Add(d)
 	c.Cfg.MuteUntil = core.FmtTime(until)
 	c.save()
-	c.say("Tudo em silêncio até %s. Os avisos continuam aparecendo, sem som.", "Everything muted until %s. Notices still show, without sound.", "Todo en silencio hasta %s. Los avisos siguen apareciendo, sin sonido.", until.Format("15:04"))
+	c.say("Tudo em silêncio até %s. Os avisos continuam aparecendo, sem som.", "Everything muted until %s. Notices still show, without sound.", "Todo en silencio hasta %s. Los avisos siguen apareciendo, sin sonido.", core.FmtUntil(c.Lang, until, now))
 }
 
 func (c *CLI) projectCmd(args []string) {
@@ -517,7 +519,8 @@ func (c *CLI) projectCmd(args []string) {
 	action := norm(args[0])
 	rest := args[1:]
 	var name string
-	var dur time.Duration = 0
+	var until time.Time
+	now := time.Now()
 	if len(rest) > 0 && (norm(rest[0]) == "this" || norm(rest[0]) == "este" || norm(rest[0]) == "aqui") {
 		name = strings.ToLower(core.ProjectName(c.CWD))
 		rest = rest[1:]
@@ -529,12 +532,12 @@ func (c *CLI) projectCmd(args []string) {
 		name = strings.ToLower(core.ProjectName(c.CWD))
 	}
 	if len(rest) > 0 && action != "on" && action != "ligar" && action != "unmute" {
-		d, ok := core.ParseDuration(strings.Join(rest, " "))
+		u, ok := core.ParseUntil(strings.Join(rest, " "), now)
 		if !ok {
-			c.say("Duração inválida: %s. Use 30m, 1h, 2h... ex.: /ping mute project %s 2h", "Invalid duration: %s. Use 30m, 1h, 2h... e.g. /ping mute project %s 2h", "Duración inválida: %s. Usa 30m, 1h, 2h... ej.: /ping mute project %s 2h", strings.Join(rest, " "), name)
+			c.say("Duração inválida: %s. Use 30m, 1h, 2h, até 18h, até amanhã... ex.: /ping mute project %s 2h", "Invalid duration: %s. Use 30m, 1h, 2h, until 6pm, until tomorrow... e.g. /ping mute project %s 2h", "Duración inválida: %s. Usa 30m, 1h, 2h, hasta las 18, hasta mañana... ej.: /ping mute project %s 2h", strings.Join(rest, " "), name)
 			return
 		}
-		dur = d
+		until = u
 	}
 	if c.Cfg.Projects == nil {
 		c.Cfg.Projects = map[string]core.ProjectCfg{}
@@ -542,11 +545,11 @@ func (c *CLI) projectCmd(args []string) {
 	pc := c.Cfg.Projects[name]
 	switch action {
 	case "mute", "silenciar":
-		if dur == 0 {
-			dur = 8 * time.Hour
+		if until.IsZero() {
+			until = now.Add(8 * time.Hour)
 		}
-		pc.MuteUntil = core.FmtTime(time.Now().Add(dur))
-		c.say("Projeto %s em silêncio até %s.", "Project %s muted until %s.", "Proyecto %s en silencio hasta %s.", name, time.Now().Add(dur).Format("15:04"))
+		pc.MuteUntil = core.FmtTime(until)
+		c.say("Projeto %s em silêncio até %s.", "Project %s muted until %s.", "Proyecto %s en silencio hasta %s.", name, core.FmtUntil(c.Lang, until, now))
 	case "off", "desligar":
 		pc.Off = true
 		c.say("Projeto %s: sem avisos.", "Project %s: no notices.", "Proyecto %s: sin avisos.", name)
@@ -835,12 +838,13 @@ func (c *CLI) remind(args []string) {
 		return
 	}
 	// aceita "30 min texto" juntando as primeiras palavras que formam a duração
-	var d time.Duration
+	now := time.Now()
+	var due time.Time
 	var ok bool
 	n := 0
-	for i := 1; i <= len(args) && i <= 2; i++ {
-		if dd, o := core.ParseDuration(strings.Join(args[:i], " ")); o {
-			d, ok, n = dd, true, i
+	for i := 1; i <= len(args) && i <= 4; i++ {
+		if u, o := core.ParseUntil(strings.Join(args[:i], " "), now); o {
+			due, ok, n = u, true, i
 		}
 	}
 	if !ok {
@@ -851,13 +855,16 @@ func (c *CLI) remind(args []string) {
 	if text == "" {
 		text = L(c.Lang, "Hora do lembrete", "Reminder time", "Hora del recordatorio")
 	}
-	due := time.Now().Add(d)
 	id := fmt.Sprintf("r%d", due.UnixMilli())
 	core.WithGlobal(func(g *core.Global) {
 		g.Reminders = append(g.Reminders, core.Reminder{ID: id, Due: due.Unix(), Text: text, Key: core.ProjectKey(c.CWD)})
 	})
 	EnsureHost(&c.Cfg)
-	c.say("Lembrete às %s: %s", "Reminder at %s: %s", "Recordatorio a las %s: %s", due.Format("15:04"), text)
+	if due.YearDay() == now.YearDay() && due.Year() == now.Year() {
+		c.say("Lembrete às %s: %s", "Reminder at %s: %s", "Recordatorio a las %s: %s", due.Format("15:04"), text)
+	} else {
+		c.say("Lembrete para %s: %s", "Reminder for %s: %s", "Recordatorio para %s: %s", core.FmtUntil(c.Lang, due, now), text)
+	}
 }
 
 func (c *CLI) reminders(args []string) {

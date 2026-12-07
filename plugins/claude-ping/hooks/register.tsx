@@ -25,6 +25,9 @@ const SHORT = new Set([
 // Comandos curtos que aceitam texto livre ou várias opções depois do verbo.
 const LONG_FORMS = new Set(['remind', 'rule', 'quiet', 'mode', 'modo', 'webhook', 'phone', 'lang', 'test', 'testar', 'teste'])
 
+// "mute this until tomorrow", "mute until 6pm": verbo + this/até + horário é forma curta (o binário entende).
+const THIS_WORDS = new Set(['this', 'este', 'esta', 'aqui', 'here', 'until', 'ate', 'até', 'hasta'])
+
 // Forma curta: começa com um verbo do ping e é curta (até 3 palavras), ou é um dos que aceitam texto/opções.
 // "silencia tudo por 5 minutos" começa com verbo mas é frase: vai para o modelo traduzir.
 function isShortForm(parts: string[]): boolean {
@@ -32,7 +35,13 @@ function isShortForm(parts: string[]): boolean {
   if (!SHORT.has(head)) return false
   if (parts.length <= 3) return true
   const second = (parts[1] ?? '').toLowerCase()
-  return LONG_FORMS.has(head) || second === 'project' || second === 'projeto' || parts.some(p => p.startsWith('--'))
+  return (
+    LONG_FORMS.has(head) ||
+    second === 'project' ||
+    second === 'projeto' ||
+    THIS_WORDS.has(second) ||
+    parts.some(p => p.startsWith('--'))
+  )
 }
 
 const NEXT_MODE: Record<string, string> = { on: 'silent', silent: 'off', off: 'on' }
@@ -55,6 +64,7 @@ const STR = {
     cantUnderstand: (reason: string) => `Ping: não consegui entender agora (${reason}). Tente de novo ou veja /ping help.`,
     badSentence: 'Ping: não entendi a frase. Tente de outro jeito ou use /ping help.',
     nothing: 'não achei nada para mudar. Veja /ping help.',
+    replyHint: 'Responda com /ping <sua resposta completa>',
   },
   en: {
     notRun: 'Ping did not run', noAnswer: 'Ping did not answer', reading: 'Reading Ping status...', refresh: 'Refresh',
@@ -69,6 +79,7 @@ const STR = {
     cantUnderstand: (reason: string) => `Ping: could not understand right now (${reason}). Try again or use /ping help.`,
     badSentence: 'Ping: I did not understand that sentence. Try another way or use /ping help.',
     nothing: 'found nothing to change. See /ping help.',
+    replyHint: 'Reply with /ping <your full answer>',
   },
   es: {
     notRun: 'Ping no se ejecutó', noAnswer: 'Ping no respondió', reading: 'Leyendo el estado de Ping...', refresh: 'Actualizar',
@@ -83,6 +94,7 @@ const STR = {
     cantUnderstand: (reason: string) => `Ping: no pude entender ahora (${reason}). Inténtalo de nuevo o usa /ping help.`,
     badSentence: 'Ping: no entendí la frase. Prueba de otro modo o usa /ping help.',
     nothing: 'no encontré nada que cambiar. Mira /ping help.',
+    replyHint: 'Responde con /ping <tu respuesta completa>',
   },
 } as const
 
@@ -167,12 +179,14 @@ async function act($: any, args: string[]) {
 const RULES = `You translate a user's request about "Ping", a notification tool for Claude Code, into its CLI short forms.
 Answer ONLY with JSON: {"commands": [["arg1","arg2"], ...], "ask": "<one short question, or empty>"}.
 Each command is the argv list of one CLI run. For rule/quiet/mode add, put the user's original phrase in --text.
-Ambiguous (which project? how long? which channel?): no commands, one short question in "ask", in the user's language.
+Prefer sensible defaults over asking. "this", "esse", "este", "aqui", "here", "this project", "current project" mean the CURRENT project: 'mute this [time]', 'off this', 'on this' (never ask which project then). No time given: use the CLI default ('mute' = 1h, 'mute this' = 8h).
+Times: a duration ('30m', '2h', '1d') or a clock time, always passed as the user said it, never do date math yourself: 'until 18:00', 'until 6pm', 'until tomorrow' (the CLI makes it tomorrow 09:00 and prints that), 'tomorrow 8am', 'until lunch'. 'mute', 'mute this', 'mute project <name>', 'snooze' and 'remind' accept them.
+Ask only when it is truly impossible to act (for example which of two named projects). When you must ask, write the question in the user's language and END it with how to answer as a full command, e.g. "Responda com: /ping silencia esse projeto por 2 horas".
 Out of scope (summaries, history, answering permission prompts): no commands, say so briefly in "ask".
 
 Short forms (types: done=terminou, permission=permissão, waiting=esperando, error=erro, subagent, task, denied, connector, compact):
-- 'on' / 'off', 'mute <time>', 'unmute', 'once', 'only here', 'only <type>', 'all'
-- 'mute project <name> [time]', 'off project <name>', 'on project <name>', 'mute this'
+- 'on' / 'off', 'mute <time>' (e.g. 'mute 2h', 'mute until 6pm', 'mute until tomorrow'), 'unmute', 'once', 'only here', 'only <type>', 'all'
+- 'mute project <name> [time]', 'off project <name>', 'on project <name>', 'mute this [time]', 'off this', 'on this'
 - '<type> on|silent|off', '<type> sound <Name|file|default|none>'
 - 'short <secs|off>', 'focus on|off', 'dnd on|off', 'presentation on|off', 'burst on|off', 'detail full|short|private', 'voice on|off|list|test|auto|<name>'
 - 'delay permission|waiting <secs>', 'away <secs|time>', 'snooze <time>', 'escalation on|off', 'escalation steps 0,5,15', 'tray on|off', 'tray hotkey Ctrl+Alt+P'
@@ -185,6 +199,11 @@ Short forms (types: done=terminou, permission=permissão, waiting=esperando, err
 
 Examples:
 - "silencia tudo por 1 hora" / "modo reunião" -> 'mute 1h'
+- "silencia tudo até as 18h" -> 'mute until 18:00'
+- "silencia esse projeto por 2 horas" -> 'mute this 2h'
+- "silencia esse projeto até amanhã" / "mute this project until tomorrow" -> 'mute this until tomorrow'
+- "silencia el proyecto hasta mañana" -> 'mute this until tomorrow'
+- "desliga os avisos daqui" -> 'off this'
 - "se o deploy falhar me manda no celular" -> 'rule add --type error --contains deploy --phone --text "se o deploy falhar me manda no celular"'
 - "silencia todo dia das 12h às 13h" -> 'quiet add --days daily --from 12:00 --to 13:00 --text "..."'
 - "fim de semana só erro" -> 'quiet add --days weekend --from 00:00 --to 24:00 --only error --text "..."'
@@ -220,7 +239,8 @@ async function sentence($: any, text: string): Promise<string> {
     .filter((c): c is unknown[] => Array.isArray(c) && c.length > 0 && SHORT.has(String(c[0]).toLowerCase()))
     .map(c => c.map(String))
   const ask = typeof plan.ask === 'string' ? plan.ask : ''
-  if (cmds.length === 0) return `Ping: ${ask || t.nothing}`
+  if (cmds.length === 0) return ask ? `Ping: ${ask}${ask.includes('/ping') ? '' : `
+${t.replyHint}`}` : `Ping: ${t.nothing}`
   const out: string[] = []
   for (const c of cmds) out.push(`> ping ${c.join(' ')}\n${(await ping($, c)).text}`)
   if (cmds.some(c => ['rule', 'quiet', 'mode'].includes((c[0] ?? '').toLowerCase()))) out.push((await ping($, ['rules'])).text)

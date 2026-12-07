@@ -12,7 +12,7 @@ const helpEN = `START HERE
 
 ON, OFF AND MUTE
 /ping on | off              turn all notices on / off
-/ping mute <time> | unmute  no sound for a while (notices still show), e.g. 15m, 1h, 2h30m; a bare number is minutes
+/ping mute <time> | unmute  no sound for a while (notices still show), e.g. 15m, 1h, 2h30m, until 6pm, until tomorrow (09:00); a bare number is minutes
 /ping once                  notify the next "done" of this session, even when muted
 /ping only here | only <type> | all     only this project / only one type / back to everything
 /ping mute project <name> [time] | mute this   mute one project (default 8 h) / the project you are in
@@ -85,7 +85,7 @@ const helpPT = `COMECE AQUI
 
 LIGAR, DESLIGAR E SILENCIAR
 /ping on | off              liga / desliga todos os avisos
-/ping mute <tempo> | unmute sem som por um tempo (os avisos aparecem), ex.: 15m, 1h, 2h30m; número sozinho = minutos
+/ping mute <tempo> | unmute sem som por um tempo (os avisos aparecem), ex.: 15m, 1h, 2h30m, até 18h, até amanhã (09:00); número sozinho = minutos
 /ping once                  avisa o próximo "terminou" desta sessão, mesmo em silêncio
 /ping only here | only <tipo> | all     só este projeto / só um tipo / volta a tudo
 /ping mute project <nome> [tempo] | mute this   silencia um projeto (padrão 8 h) / o projeto em que você está
@@ -158,7 +158,7 @@ const helpES = `EMPIEZA AQUÍ
 
 ACTIVAR, DESACTIVAR Y SILENCIAR
 /ping on | off              activa / desactiva todos los avisos
-/ping mute <tiempo> | unmute sin sonido por un tiempo (los avisos aparecen), ej.: 15m, 1h, 2h30m; un número solo = minutos
+/ping mute <tiempo> | unmute sin sonido por un tiempo (los avisos aparecen), ej.: 15m, 1h, 2h30m, hasta las 18, hasta mañana (09:00); un número solo = minutos
 /ping once                  avisa el próximo "terminó" de esta sesión, aunque esté en silencio
 /ping only here | only <tipo> | all     solo este proyecto / solo un tipo / vuelve a todo
 /ping mute project <nombre> [tiempo] | mute this   silencia un proyecto (por defecto 8 h) / el proyecto en que estás
